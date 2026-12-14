@@ -1,10 +1,10 @@
 {
   "_metadata": {
     "module": "Module 2 (Ride Matching and Location-Based Dispatch)",
-    "version": "3.1.0",
+    "version": "3.2.0",
     "purpose": "Comprehensive dataset of UM campus faculties, residential colleges (KK1-KK13), central facilities, campus gates, transit hubs, and off-campus student residential zones aligned directly with the team's commuter survey options (FR2.1, FR2.2, FR2.3, FR5.2).",
     "coordinate_system": "WGS 84 (EPSG:4326)",
-    "total_locations": 70,
+    "total_locations": 80,
     "survey_aligned_zones": [
       "On-campus residential college (KK), KK1 to KK13",
       "Tiara Damansara / Astana Damansara / Prima 16 / Li Villas",
@@ -838,6 +838,86 @@
             "status": "verified",
             "source": "OpenStreetMap / Google Maps"
           }
+        },
+        {
+          "id": "chancellery",
+          "name": "Bangunan Canselori (Chancellery)",
+          "alias": [
+            "Bangunan Canselori"
+          ],
+          "lat": 3.1202593,
+          "lng": 101.6576779,
+          "type": "landmark",
+          "cluster": "central_campus",
+          "pickup_point": {
+            "name": "Bangunan Canselori (Chancellery)",
+            "lat": 3.1202593,
+            "lng": 101.6576779
+          },
+          "verification": {
+            "status": "verified",
+            "source": "OpenStreetMap (Week 9 addition, 2026-12-12)"
+          }
+        },
+        {
+          "id": "varsity_lake",
+          "name": "Tasik Varsiti (Varsity Lake)",
+          "alias": [
+            "Tasik Varsiti"
+          ],
+          "lat": 3.11954,
+          "lng": 101.6566603,
+          "type": "landmark",
+          "cluster": "central_campus",
+          "pickup_point": {
+            "name": "Tasik Varsiti (Varsity Lake)",
+            "lat": 3.11954,
+            "lng": 101.6566603
+          },
+          "verification": {
+            "status": "verified",
+            "source": "OpenStreetMap (Week 9 addition, 2026-12-12)"
+          }
+        },
+        {
+          "id": "varsity_green",
+          "name": "Padang Varsiti (Varsity Green)",
+          "alias": [
+            "Padang Varsiti"
+          ],
+          "lat": 3.1204644,
+          "lng": 101.6590892,
+          "type": "landmark",
+          "cluster": "central_campus",
+          "pickup_point": {
+            "name": "Padang Varsiti (Varsity Green)",
+            "lat": 3.1204644,
+            "lng": 101.6590892
+          },
+          "verification": {
+            "status": "verified",
+            "source": "OpenStreetMap (Week 9 addition, 2026-12-12)"
+          }
+        },
+        {
+          "id": "um_gsb",
+          "name": "UM Graduate School of Business (GSB)",
+          "alias": [
+            "UM Graduate School of Business"
+          ],
+          "lat": 3.1193831,
+          "lng": 101.6532648,
+          "type": "faculty",
+          "cluster": "central_campus",
+          "pickup_point": {
+            "name": "UM Graduate School of Business (GSB)",
+            "lat": 3.1193831,
+            "lng": 101.6532648
+          },
+          "verification": {
+            "status": "verified",
+            "source": "OpenStreetMap (Week 9 addition, 2026-12-12)"
+          }
         }
       ]
     },
@@ -1465,6 +1545,26 @@
           "verification": {
             "status": "dynamic_user_input",
             "source": "Client Geolocation / Custom Pin"
+          }
+        },
+        {
+          "id": "pacific_towers",
+          "name": "Pacific Towers (Seksyen 13)",
+          "alias": [
+            "Pacific Towers"
+          ],
+          "lat": 3.1164521,
+          "lng": 101.6364431,
+          "type": "residential",
+          "cluster": "seksyen_13",
+          "pickup_point": {
+            "name": "Pacific Towers (Seksyen 13)",
+            "lat": 3.1164521,
+            "lng": 101.6364431
+          },
+          "verification": {
+            "status": "verified",
+            "source": "OpenStreetMap (Week 9 addition, 2026-12-12)"
           }
         }
       ]
