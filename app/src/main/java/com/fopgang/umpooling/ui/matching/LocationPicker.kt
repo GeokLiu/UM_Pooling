@@ -50,7 +50,7 @@ import com.fopgang.umpooling.data.CampusLocationProvider
 import com.fopgang.umpooling.ui.theme.PoolDesign
 
 /**
- * Reusable location selector Composable backed by the 75 verified UM campus locations,
+ * Reusable location selector Composable backed by the 80 verified UM campus locations,
  * equipped with both a fast search list and an interactive visual Map Picker (FR2.1).
  */
 @OptIn(ExperimentalMaterial3Api::class)

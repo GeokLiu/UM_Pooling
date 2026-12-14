@@ -30,7 +30,7 @@ $$\text{haversine}(P_{\text{passenger}}, P_{\text{driver}}) \le R_{\text{zone}}$
 * **Appropriate for Campus Scale:** UM campus covers ~920 acres (~3.7 km²). A 500 m origin radius covers typical walking distances within off-campus condo clusters (e.g. Tiara/Astana Damansara, Vista Angkasa/KL Gateway), while a 300 m destination radius isolates specific faculty blocks.
 
 ### 2.3 Zone Dataset
-All locations are maintained in [`docs/locations.json`](file:///Users/shaoern/Downloads/UMPooling/docs/locations.json) (73 locations aligned with the team's commuter survey options):
+All locations are maintained in [`docs/locations.json`](file:///Users/shaoern/Downloads/UMPooling/docs/locations.json) (80 locations aligned with the team's commuter survey options):
 1. **On-Campus Residential Colleges (KK1 to KK13):** 13 colleges with official names and student acronyms.
 2. **Faculties & Academies (18):** FSKTM, Engineering, Science, Medicine, Dentistry, Pharmacy, FBEc, Law, FASS, Languages, Built Environment, Education, Creative Arts, APIUM, APM, IPS, AEI, PASUM.
 3. **Central Facilities & Landmarks (10):** Main Library, Za'ba Memorial Library, DTC, Examination Building, KPS, Pusat Sukan / UM Arena, UMMC (PPUM), UMSC, Masjid Ar-Rahman, Wisma R&D.
