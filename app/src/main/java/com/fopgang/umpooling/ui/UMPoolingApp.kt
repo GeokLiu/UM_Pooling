@@ -28,6 +28,8 @@ import com.fopgang.umpooling.home.HomeScreen
 import com.fopgang.umpooling.notifications.LiveNotificationScreen
 import com.fopgang.umpooling.matching.SavedRoutesScreen
 import com.fopgang.umpooling.profile.DemoProfileGateway
+import com.fopgang.umpooling.profile.DisplayPreferences
+import com.fopgang.umpooling.profile.DisplaySettingsScreen
 import com.fopgang.umpooling.profile.ProfileEditScreen
 import com.fopgang.umpooling.profile.ProfileScreen
 import com.fopgang.umpooling.profile.ProfileViewModel
@@ -56,7 +58,11 @@ import androidx.compose.ui.platform.LocalContext
 
 /** Session access is decided before rendering destinations, including restored history. */
 @Composable
-fun UMPoolingApp(authViewModel: AuthViewModel) {
+internal fun UMPoolingApp(
+    authViewModel: AuthViewModel,
+    displayPreferences: State<DisplayPreferences>,
+    saveDisplayPreferences: (DisplayPreferences) -> Unit
+) {
     val state by authViewModel.state.collectAsState()
     if (state.access == AuthAccess.Restoring) {
         PeachBackground { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() } }
@@ -69,11 +75,16 @@ fun UMPoolingApp(authViewModel: AuthViewModel) {
         else -> "signed-out"
     }
     // Discard the prior account's back stack and form state on every access-boundary change.
-    key(scopeKey) { UMPoolingContent(authViewModel, state) }
+    key(scopeKey) { UMPoolingContent(authViewModel, state, displayPreferences, saveDisplayPreferences) }
 }
 
 @Composable
-private fun UMPoolingContent(authViewModel: AuthViewModel, authState: AuthUiState) {
+private fun UMPoolingContent(
+    authViewModel: AuthViewModel,
+    authState: AuthUiState,
+    displayPreferences: State<DisplayPreferences>,
+    saveDisplayPreferences: (DisplayPreferences) -> Unit
+) {
     val nav = rememberNavController()
     val backStackEntry by nav.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -419,6 +430,9 @@ private fun UMPoolingContent(authViewModel: AuthViewModel, authState: AuthUiStat
                         notificationPreferences.push,{savePreferences(notificationPreferences.copy(push=it))},authViewModel::logout,
                         name=profile.profile?.displayName,role=profile.profile?.usersRole,impact=profile.impact,
                         email=profile.profile?.usersEmail, notificationsEditable=account.pushReady && !account.pushBusy) }
+                    composable("interface_display") {
+                        DisplaySettingsScreen(displayPreferences.value, saveDisplayPreferences, back)
+                    }
                     composable("profile_setup") { ProfileEditScreen(profile,{profileViewModel.clearMessages();back()},profileViewModel::edit,profileViewModel::save,profileViewModel::load) }
                     composable("emergency_contacts") { EmergencyContactScreen(owner ?: "demo",profile,{profileViewModel.clearMessages();back()},profileViewModel::saveContact,profileViewModel::load) }
                     composable("saved") { SavedRoutesScreen(back,unavailable,onNavigate=navigate,initialRoutes=account.routes,showSamples=demo,onRoutesChanged=accountViewModel::saveRoutes) }
@@ -447,7 +461,7 @@ private fun UMPoolingContent(authViewModel: AuthViewModel, authState: AuthUiStat
                         if(activeBooking==entry.arguments?.getString("id")) SosScreen(back,message)
                         else FlowDestination("SOS unavailable",back,"SOS is available during an active trip.",emptyList())
                     }
-                    
+
                     composable("review") {
                         ReviewScreen(
                             back = home,

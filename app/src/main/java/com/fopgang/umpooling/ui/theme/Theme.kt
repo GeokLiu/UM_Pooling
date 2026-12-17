@@ -17,11 +17,12 @@ private val LightColors = lightColorScheme(
 )
 private val DarkColors = darkColorScheme(
     primary = Color(0xFFFFB59D), onPrimary = Color(0xFF35190F),
+    primaryContainer = Color(0xFF3D2B24), onPrimaryContainer = Color(0xFFFFB59D),
     secondary = Color(0xFFE8B9A3), onSecondary = Color(0xFF302018),
     tertiary = Color(0xFFF4C19E), background = Color(0xFF171210), onBackground = Color(0xFFFFF1E9),
     surface = Color(0xFF241B17), onSurface = Color(0xFFFFF1E9),
     surfaceVariant = Color(0xFF3D2B24), onSurfaceVariant = Color(0xFFE2C8BA),
-    outline = Color(0xFFAA8978), error = Color(0xFFFFB4A5), onError = Color(0xFF5C1B0E)
+    outline = Color(0xFFAA8978), outlineVariant = Color(0xFF675046), error = Color(0xFFFFB4A5), onError = Color(0xFF5C1B0E)
 )
 
 @Composable
@@ -30,7 +31,10 @@ fun UMPoolingTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composa
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors, typography = Typography,
             shapes = Shapes(small = RoundedCornerShape(16.dp), medium = RoundedCornerShape(22.dp), large = RoundedCornerShape(28.dp)),
-            content = content
+            content = {
+                val contentColor = if (darkTheme) DarkColors.onBackground else LocalContentColor.current
+                CompositionLocalProvider(LocalContentColor provides contentColor, content = content)
+            }
         )
     }
 }

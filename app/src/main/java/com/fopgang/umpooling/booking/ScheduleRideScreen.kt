@@ -1,10 +1,18 @@
 package com.fopgang.umpooling.booking
 
+import com.fopgang.umpooling.ui.theme.LocalBrandPalette
+import com.fopgang.umpooling.ui.theme.darkBrandGlass
+import com.fopgang.umpooling.ui.theme.darkBrandAction
+
+import com.fopgang.umpooling.ui.theme.brandSurface
+import com.fopgang.umpooling.ui.theme.brandInk
+
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -30,7 +38,6 @@ import com.fopgang.umpooling.data.CampusLocationProvider
 import com.fopgang.umpooling.data.GeoPoint
 import com.fopgang.umpooling.data.NewRideRequest
 import com.fopgang.umpooling.data.repository.RideRepository
-import com.fopgang.umpooling.ui.components.*
 import com.fopgang.umpooling.ui.matching.LocationSelectorField
 import com.fopgang.umpooling.ui.theme.UMPoolingTheme
 import io.github.jan.supabase.auth.auth
@@ -145,6 +152,7 @@ fun ScheduleRideScreen(
         }
     }
     val context = LocalContext.current
+    val dark = LocalBrandPalette.current.dark
     RidePage {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
@@ -156,15 +164,16 @@ fun ScheduleRideScreen(
             ) {
                 Surface(
                     onClick = back,
+                    modifier = Modifier.darkBrandGlass(CircleShape),
                     shape = CircleShape,
-                    color = Color.White.copy(alpha = .85f),
-                    border = BorderStroke(1.dp, Color(0xFFF5D7CA))
+                    color = if (dark) Color.Transparent else Color.White.copy(alpha = .85f).brandSurface,
+                    border = if (dark) null else BorderStroke(1.dp, Color(0xFFF5D7CA))
                 ) {
                     Box(
                         modifier = Modifier.size(44.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        FeatureIcon(FeatureSymbol.Back, description = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = RideInk.brandInk)
                     }
                 }
                 Text(
@@ -172,7 +181,7 @@ fun ScheduleRideScreen(
                     modifier = Modifier.weight(1f),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = RideInk,
+                    color = RideInk.brandInk,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -180,7 +189,7 @@ fun ScheduleRideScreen(
                 Spacer(Modifier.size(44.dp))
             }
             if (requestText.isNotBlank()) OutlinedTextField(requestText, {}, readOnly = true, label = { Text(stringResource(R.string.voice_request_label)) }, modifier = Modifier.fillMaxWidth())
-            Surface(shape = CircleShape, color = Color.White.copy(alpha = .65f), border = BorderStroke(1.dp, Color.White), shadowElevation = 0.dp) {
+            Surface(modifier = Modifier.darkBrandGlass(CircleShape), shape = CircleShape, color = if (dark) Color.Transparent else Color.White.copy(alpha = .65f), border = if (dark) null else BorderStroke(1.dp, Color.White), shadowElevation = 0.dp) {
                 Row(Modifier.fillMaxWidth().padding(5.dp)) {
                     listOf(stringResource(R.string.available_rides), stringResource(R.string.need_a_ride), stringResource(R.string.offer_a_ride)).forEachIndexed { index, title ->
                         val selected = index == 1
@@ -194,14 +203,14 @@ fun ScheduleRideScreen(
                                 }
                             },
                             enabled = enabled,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).then(if (selected) Modifier.darkBrandAction(CircleShape) else Modifier),
                             shape = CircleShape,
-                            color = if (selected) RideInk else Color.Transparent,
-                            shadowElevation = if (selected) 6.dp else 0.dp
+                            color = if (selected && !dark) RideInk else Color.Transparent,
+                            shadowElevation = if (selected && !dark) 6.dp else 0.dp
                         ) {
                             Box(
                                 Modifier.heightIn(min = 38.dp)
-                                    .background(if (selected) Brush.verticalGradient(listOf(Color(0xFF5A514C), RideInk)) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)))
+                                    .background(if (selected && !dark) Brush.verticalGradient(listOf(Color(0xFF5A514C), RideInk)) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)))
                                     .padding(vertical = 5.dp, horizontal = 2.dp),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -209,10 +218,10 @@ fun ScheduleRideScreen(
                                     title,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (selected) Color.White else RideInk,
+                                    color = if (selected) { if (dark) MaterialTheme.colorScheme.onPrimary else Color.White } else RideInk.brandInk,
                                     textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    softWrap = false,
+                                    maxLines = if (dark) 2 else 1,
+                                    softWrap = dark,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                             }
@@ -223,7 +232,7 @@ fun ScheduleRideScreen(
             Glass {
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     Column(Modifier.padding(top = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(12.dp).background(RideInk, CircleShape))
+                        Box(Modifier.size(12.dp).background(RideInk.brandInk, CircleShape))
                         Canvas(Modifier.size(2.dp, 64.dp)) { drawLine(Color(0xFFF0CBBB), Offset.Zero, Offset(0f, size.height), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))) }
                         Box(Modifier.size(14.dp).background(RideAccent, RoundedCornerShape(4.dp)))
                     }
@@ -280,7 +289,7 @@ fun ScheduleRideScreen(
                         { criteria = criteria.copy(seats = (seats - 1).coerceAtLeast(1)) },
                         Modifier.size(44.dp),
                         enabled = enabled && seats > 1,
-                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = RideInk)
+                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White.brandSurface, contentColor = RideInk.brandInk)
                     ) {
                         Text("−", fontSize = 26.sp, modifier = Modifier.semantics { contentDescription = fewerSeatsLabel })
                     }
@@ -289,7 +298,7 @@ fun ScheduleRideScreen(
                         { criteria = criteria.copy(seats = (seats + 1).coerceAtMost(passengerLimit)) },
                         Modifier.size(46.dp),
                         enabled = enabled && seats < passengerLimit,
-                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.Black)
+                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = if (dark) MaterialTheme.colorScheme.primary else Color.Black, contentColor = if (dark) MaterialTheme.colorScheme.onPrimary else Color.White)
                     ) {
                         Icon(Icons.Default.Add, moreSeatsLabel)
                     }
@@ -308,17 +317,17 @@ fun ScheduleRideScreen(
 
 @Composable
 private fun FormChoice(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, enabled: Boolean, click: () -> Unit) {
-    Surface(onClick = click, enabled = enabled, modifier = modifier.fillMaxHeight(), shape = RoundedCornerShape(28.dp), color = Color.White.copy(alpha = .65f), border = BorderStroke(1.dp, Color.White), shadowElevation = 0.dp) {
+    Surface(onClick = click, enabled = enabled, modifier = modifier.fillMaxHeight().darkBrandGlass(RoundedCornerShape(28.dp)), shape = RoundedCornerShape(28.dp), color = if (LocalBrandPalette.current.dark) Color.Transparent else Color.White.copy(alpha = .65f), border = if (LocalBrandPalette.current.dark) null else BorderStroke(1.dp, Color.White), shadowElevation = 0.dp) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(40.dp).background(Color(0xFFFDE0D2), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                 if (label == "Departure" || label == stringResource(R.string.live_departure)) Canvas(Modifier.size(20.dp)) {
                     drawCircle(RideInk, style = Stroke(1.5.dp.toPx()))
                     drawLine(RideInk, Offset(size.width / 2, size.height / 2), Offset(size.width / 2, size.height * .2f), 1.5.dp.toPx())
                     drawLine(RideInk, Offset(size.width / 2, size.height / 2), Offset(size.width * .7f, size.height * .65f), 1.5.dp.toPx())
-                } else Icon(icon, null, Modifier.size(20.dp))
+                } else Icon(icon, null, Modifier.size(20.dp), tint = if (LocalBrandPalette.current.dark) MaterialTheme.colorScheme.onPrimary else LocalContentColor.current)
             }
             Column(Modifier.weight(1f)) {
-                Text(label, color = RideMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(label, color = RideMuted.brandInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text(value, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
             }
         }
@@ -327,6 +336,7 @@ private fun FormChoice(label: String, value: String, icon: androidx.compose.ui.g
 
 @Preview(name = "Schedule phone", widthDp = 390, heightDp = 844)
 @Preview(name = "Schedule landscape", widthDp = 840, heightDp = 400)
+@Preview(name = "Dark", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun ScheduleRidePreview() { UMPoolingTheme { ScheduleRideScreen({}, {}, {}) } }
 

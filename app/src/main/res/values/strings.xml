@@ -1,4 +1,15 @@
 <resources>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="interface_and_display">Interface and Display</string>
+    <string name="display_dark_mode">Dark mode</string>
+    <string name="display_theme_system">Use system setting</string>
+    <string name="display_theme_light">Light</string>
+    <string name="display_theme_dark">Dark</string>
+    <string name="display_text_size">Text size</string>
+    <string name="display_text_default">Default</string>
+    <string name="display_text_large">Large</string>
+    <string name="display_text_extra_large">Extra large</string>
     <string name="nav_alerts">Alerts</string>
     <string name="app_name">UMPooling</string>
     <string name="back">Back</string>
@@ -200,6 +211,7 @@
     <string name="four_your_impact">Your impact</string>
     <string name="four_date_range">26 Oct – 1 Nov</string>
     <string name="four_you_saved">You saved</string>
+    <string name="impact_explore_tips">Explore tips</string>
     <string name="four_co2_this_week">kg CO₂ this week</string>
     <string name="four_compared">Compared with last week</string>
     <string name="four_more_ride">1 more ride, new streak</string>

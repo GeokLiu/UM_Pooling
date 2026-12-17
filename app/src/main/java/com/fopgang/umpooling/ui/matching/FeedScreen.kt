@@ -1,5 +1,14 @@
 package com.fopgang.umpooling.ui.matching
 
+import com.fopgang.umpooling.ui.theme.LocalBrandPalette
+import com.fopgang.umpooling.ui.theme.darkBrandBackdrop
+import com.fopgang.umpooling.ui.theme.darkBrandGlass
+import com.fopgang.umpooling.ui.theme.darkBrandAction
+
+import com.fopgang.umpooling.ui.theme.brandSurface
+import com.fopgang.umpooling.ui.theme.brandInk
+import com.fopgang.umpooling.ui.theme.lightBrandGlow
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -25,6 +34,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
@@ -49,7 +59,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -60,6 +69,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -74,8 +84,6 @@ import com.fopgang.umpooling.booking.RideMuted
 import com.fopgang.umpooling.data.PublicProfile
 import com.fopgang.umpooling.data.TripOffer
 import com.fopgang.umpooling.data.repository.RideRepository
-import com.fopgang.umpooling.ui.components.FeatureIcon
-import com.fopgang.umpooling.ui.components.FeatureSymbol
 import com.fopgang.umpooling.ui.components.LoadingState
 import com.fopgang.umpooling.ui.theme.UMPoolingTheme
 import kotlinx.coroutines.launch
@@ -86,12 +94,12 @@ private const val FEED_PAGE_SIZE = 15
 
 @Composable
 private fun FeedPage(content: @Composable BoxScope.() -> Unit) {
-    ProvideTextStyle(TextStyle(fontFamily = RideFont, fontSize = 14.sp, lineHeight = 19.sp, color = RideInk)) {
+    ProvideTextStyle(TextStyle(fontFamily = RideFont, fontSize = 14.sp, lineHeight = 19.sp, color = RideInk.brandInk)) {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color(0xFFFDEAE2))
-                .drawWithCache {
+                .background(Color(0xFFFDEAE2).brandSurface).darkBrandBackdrop()
+                .lightBrandGlow {
                     val glow = Brush.radialGradient(
                         listOf(Color(0xFFF9CDBF), Color.Transparent),
                         Offset(size.width, size.height * .18f),
@@ -134,6 +142,7 @@ fun FeedScreen(
     offerFilter: (TripOffer) -> Boolean = { true },
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val dark = LocalBrandPalette.current.dark
     val snackbarHostState = remember { SnackbarHostState() }
     val loadErrorMessage = stringResource(R.string.live_offer_load_failed)
 
@@ -229,15 +238,16 @@ fun FeedScreen(
             ) {
                 Surface(
                     onClick = { onBack?.invoke() },
+                    modifier = Modifier.darkBrandGlass(CircleShape),
                     shape = CircleShape,
-                    color = Color.White.copy(alpha = .85f),
-                    border = BorderStroke(1.dp, Color(0xFFF5D7CA))
+                    color = if (dark) Color.Transparent else Color.White.copy(alpha = .85f).brandSurface,
+                    border = if (dark) null else BorderStroke(1.dp, Color(0xFFF5D7CA))
                 ) {
                     Box(
                         modifier = Modifier.size(44.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        FeatureIcon(FeatureSymbol.Back, description = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = RideInk.brandInk)
                     }
                 }
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -245,7 +255,7 @@ fun FeedScreen(
                         stringResource(R.string.available_rides),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = RideInk,
+                        color = RideInk.brandInk,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center
@@ -254,15 +264,16 @@ fun FeedScreen(
                         text = stringResource(R.string.rides_match_count, filteredOffers.size),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
-                        color = RideMuted,
+                        color = RideMuted.brandInk,
                         textAlign = TextAlign.Center
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(
                         shape = CircleShape,
-                        color = if (showFilterPanel || activeFilterCount > 0) Color(0xFFFDE0D2) else Color.White.copy(alpha = .85f),
-                        border = BorderStroke(1.dp, Color(0xFFF5D7CA))
+                        modifier = Modifier.darkBrandGlass(CircleShape, highlighted = showFilterPanel || activeFilterCount > 0),
+                        color = if (dark) Color.Transparent else if (showFilterPanel || activeFilterCount > 0) Color(0xFFFDE0D2).brandSurface else Color.White.copy(alpha = .85f).brandSurface,
+                        border = if (dark) null else BorderStroke(1.dp, Color(0xFFF5D7CA))
                     ) {
                         IconButton(
                             onClick = { showFilterPanel = !showFilterPanel },
@@ -271,14 +282,15 @@ fun FeedScreen(
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = stringResource(R.string.feed_toggle_filters),
-                                tint = RideInk
+                                tint = RideInk.brandInk
                             )
                         }
                     }
                     Surface(
                         shape = CircleShape,
-                        color = Color.White.copy(alpha = .85f),
-                        border = BorderStroke(1.dp, Color(0xFFF5D7CA))
+                        modifier = Modifier.darkBrandGlass(CircleShape),
+                        color = if (dark) Color.Transparent else Color.White.copy(alpha = .85f).brandSurface,
+                        border = if (dark) null else BorderStroke(1.dp, Color(0xFFF5D7CA))
                     ) {
                         IconButton(
                             onClick = ::loadFirstPage,
@@ -288,7 +300,7 @@ fun FeedScreen(
                             Icon(
                                 Icons.Default.Refresh,
                                 contentDescription = stringResource(R.string.live_offer_refresh),
-                                tint = RideInk
+                                tint = RideInk.brandInk
                             )
                         }
                     }
@@ -298,12 +310,12 @@ fun FeedScreen(
             // Mode Selector Pill (Available Rides / Need a ride / Offer a ride)
             Surface(
                 shape = CircleShape,
-                color = Color.White.copy(alpha = .65f),
-                border = BorderStroke(1.dp, Color.White),
+                color = if (dark) Color.Transparent else Color.White.copy(alpha = .65f),
+                border = if (dark) null else BorderStroke(1.dp, Color.White),
                 shadowElevation = 0.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 6.dp)
+                    .padding(horizontal = 24.dp, vertical = 6.dp).darkBrandGlass(CircleShape)
             ) {
                 Row(Modifier.fillMaxWidth().padding(5.dp)) {
                     listOf(stringResource(R.string.available_rides), stringResource(R.string.need_a_ride), stringResource(R.string.offer_a_ride)).forEachIndexed { index, title ->
@@ -317,15 +329,15 @@ fun FeedScreen(
                                     }
                                 }
                             },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).then(if (selected) Modifier.darkBrandAction(CircleShape) else Modifier),
                             shape = CircleShape,
-                            color = if (selected) RideInk else Color.Transparent,
-                            shadowElevation = if (selected) 6.dp else 0.dp
+                            color = if (selected && !dark) RideInk else Color.Transparent,
+                            shadowElevation = if (selected && !dark) 6.dp else 0.dp
                         ) {
                             Box(
                                 Modifier.heightIn(min = 38.dp)
                                     .background(
-                                        if (selected) Brush.verticalGradient(
+                                        if (selected && !dark) Brush.verticalGradient(
                                             listOf(
                                                 Color(0xFF5A514C),
                                                 RideInk
@@ -341,10 +353,10 @@ fun FeedScreen(
                                     title,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (selected) Color.White else RideInk,
+                                    color = if (selected) { if (dark) MaterialTheme.colorScheme.onPrimary else Color.White } else RideInk.brandInk,
                                     textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    softWrap = false,
+                                    maxLines = if (dark) 2 else 1,
+                                    softWrap = dark,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                             }
@@ -427,7 +439,7 @@ fun FeedScreen(
                                         if (isLoadingMore) {
                                             CircularProgressIndicator(
                                                 modifier = Modifier.size(28.dp),
-                                                color = RideInk
+                                                color = RideInk.brandInk
                                             )
                                         } else {
                                             Button(
@@ -498,6 +510,7 @@ private fun FeedFilterPanel(
             }
         )
 
+        val dark = LocalBrandPalette.current.dark
         // Time window chips
         FeedChipRow(spacing = 8.dp) {
             FeedTimeWindow.entries.forEach { window ->
@@ -505,9 +518,10 @@ private fun FeedFilterPanel(
                 Surface(
                     onClick = { onCriteriaChange(criteria.copy(timeWindow = window)) },
                     shape = CircleShape,
-                    color = if (selected) RideInk else Color.White.copy(alpha = 0.85f),
-                    border = BorderStroke(1.dp, if (selected) RideInk else Color.White),
-                    shadowElevation = if (selected) 4.dp else 0.dp
+                    modifier = if (selected) Modifier.darkBrandAction(CircleShape) else Modifier.darkBrandGlass(CircleShape),
+                    color = if (dark) Color.Transparent else if (selected) RideInk else Color.White.copy(alpha = 0.85f),
+                    border = if (dark) null else BorderStroke(1.dp, if (selected) RideInk else Color.White),
+                    shadowElevation = if (selected && !dark) 4.dp else 0.dp
                 ) {
                     Text(
                         text = stringResource(window.labelRes),
@@ -515,7 +529,7 @@ private fun FeedFilterPanel(
                         softWrap = false,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (selected) Color.White else RideInk,
+                        color = if (selected) { if (dark) MaterialTheme.colorScheme.onPrimary else Color.White } else RideInk.brandInk,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                     )
                 }
@@ -525,10 +539,10 @@ private fun FeedFilterPanel(
         // Sort option pill bar
         Surface(
             shape = CircleShape,
-            color = Color.White.copy(alpha = 0.65f),
-            border = BorderStroke(1.dp, Color.White),
+            color = if (dark) Color.Transparent else Color.White.copy(alpha = 0.65f),
+            border = if (dark) null else BorderStroke(1.dp, Color.White),
             shadowElevation = 0.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().darkBrandGlass(CircleShape)
         ) {
             FeedChipRow(spacing = 4.dp, modifier = Modifier.padding(4.dp)) {
                 FeedSortOption.entries.forEach { option ->
@@ -538,8 +552,9 @@ private fun FeedFilterPanel(
                         onClick = { if (enabled) onCriteriaChange(criteria.copy(sortBy = option)) },
                         enabled = enabled,
                         shape = CircleShape,
-                        color = if (selected) Color.White else Color.Transparent,
-                        shadowElevation = if (selected) 2.dp else 0.dp
+                        modifier = if (selected) Modifier.darkBrandAction(CircleShape) else Modifier,
+                        color = if (selected && !dark) Color.White else Color.Transparent,
+                        shadowElevation = if (selected && !dark) 2.dp else 0.dp
                     ) {
                         Box(
                             modifier = Modifier
@@ -551,7 +566,7 @@ private fun FeedFilterPanel(
                                 text = stringResource(option.labelRes),
                                 fontSize = 12.sp,
                                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                                color = if (selected) RideInk else if (enabled) RideInk else RideMuted.copy(alpha = 0.5f),
+                                color = if (selected && dark) MaterialTheme.colorScheme.onPrimary else if (enabled) RideInk.brandInk else RideMuted.copy(alpha = 0.5f).brandInk,
                                 textAlign = TextAlign.Center,
                                 softWrap = false,
                                 maxLines = 1
@@ -571,6 +586,7 @@ private fun FeedChipRow(
     content: @Composable () -> Unit
 ) {
     val scrollState = rememberScrollState()
+    val thumbColor = if (LocalBrandPalette.current.dark) MaterialTheme.colorScheme.primary else RideMuted
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -583,8 +599,8 @@ private fun FeedChipRow(
                     val position = travel * scrollState.value / scrollRange
                     val start = if (layoutDirection == LayoutDirection.Ltr) position else travel - position
                     val y = size.height - 1.dp.toPx()
-                    drawLine(RideMuted.copy(alpha = 0.2f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-                    drawLine(RideMuted, Offset(start, y), Offset(start + thumbWidth, y), 2.dp.toPx())
+                    drawLine(thumbColor.copy(alpha = 0.2f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+                    drawLine(thumbColor, Offset(start, y), Offset(start + thumbWidth, y), 2.dp.toPx())
                 }
             }
             .padding(bottom = 4.dp)
@@ -621,14 +637,16 @@ private fun FeedOfferCard(
         if (offer.destinationZone == null) stringResource(R.string.live_destination) else item.destinationName
     )
     val costInt = offer.costPerSeat.roundToInt()
+    val dark = LocalBrandPalette.current.dark
+    val shape = RoundedCornerShape(26.dp)
 
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
-        color = Color.White.copy(alpha = 0.85f),
-        border = BorderStroke(1.dp, Color.White),
-        shadowElevation = 2.dp
+        modifier = Modifier.fillMaxWidth().darkBrandGlass(shape, highlighted = true),
+        shape = shape,
+        color = if (dark) Color.Transparent else Color.White.copy(alpha = 0.85f).brandSurface,
+        border = if (dark) null else BorderStroke(1.dp, Color.White),
+        shadowElevation = if (dark) 0.dp else 2.dp
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -637,7 +655,7 @@ private fun FeedOfferCard(
             // Driver Avatar
             Surface(
                 shape = CircleShape,
-                color = Color(0xFFFDE8E0),
+                color = Color(0xFFFDE8E0).brandSurface,
                 modifier = Modifier.size(48.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -645,7 +663,7 @@ private fun FeedOfferCard(
                         text = initials,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = RideInk
+                        color = RideInk.brandInk
                     )
                 }
             }
@@ -661,7 +679,7 @@ private fun FeedOfferCard(
                     text = "$originShort → $destShort",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = RideInk,
+                    color = RideInk.brandInk,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -674,7 +692,7 @@ private fun FeedOfferCard(
                     ),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = RideMuted,
+                    color = RideMuted.brandInk,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -682,7 +700,7 @@ private fun FeedOfferCard(
                     text = item.formattedDeparture,
                     softWrap = false,
                     fontSize = 13.sp,
-                    color = RideMuted,
+                    color = RideMuted.brandInk,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -690,7 +708,7 @@ private fun FeedOfferCard(
                     text = stringResource(R.string.impact_estimate, co2Formatted, distanceFormatted),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1B5E20),
+                    color = if (dark) MaterialTheme.colorScheme.tertiary else Color(0xFF1B5E20),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -709,7 +727,7 @@ private fun FeedOfferCard(
                         text = rating,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = RideInk
+                        color = RideInk.brandInk
                     )
                 } else {
                     Spacer(Modifier)
@@ -718,7 +736,7 @@ private fun FeedOfferCard(
                     text = stringResource(R.string.feed_ride_price, costInt),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = RideInk
+                    color = RideInk.brandInk
                 )
             }
         }
@@ -771,14 +789,14 @@ private fun FeedEmptyState(
                 Icons.Default.Place,
                 contentDescription = null,
                 modifier = Modifier.size(56.dp),
-                tint = RideAccent
+                tint = if (LocalBrandPalette.current.dark) MaterialTheme.colorScheme.primary else RideAccent
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = title,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = RideInk,
+                color = RideInk.brandInk,
                 textAlign = TextAlign.Center
             )
             if (subtitle != null) {
@@ -787,7 +805,7 @@ private fun FeedEmptyState(
                     text = subtitle,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = RideMuted,
+                    color = RideMuted.brandInk,
                     textAlign = TextAlign.Center
                 )
             }
@@ -850,9 +868,18 @@ private fun demoSampleOffers(): List<TripOffer> = listOf(
 )
 
 @Preview(name = "Feed Screen", widthDp = 390, heightDp = 844)
+@Preview(name = "Dark", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun FeedScreenPreview() {
     UMPoolingTheme {
         FeedScreen(allowDemoFallback = true)
+    }
+}
+
+@Preview(name = "Dark empty results", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun FeedEmptyPreview() {
+    UMPoolingTheme {
+        FeedScreen(allowDemoFallback = true, offerFilter = { false })
     }
 }

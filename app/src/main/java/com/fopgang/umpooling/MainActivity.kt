@@ -12,6 +12,16 @@ import androidx.activity.enableEdgeToEdge
 import com.fopgang.umpooling.ui.UMPoolingApp
 import com.fopgang.umpooling.auth.AuthViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.core.view.WindowCompat
+import com.fopgang.umpooling.profile.DisplayPreferences
+import com.fopgang.umpooling.profile.TextSize
+import com.fopgang.umpooling.profile.ThemeMode
 import com.fopgang.umpooling.ui.theme.UMPoolingTheme
 
 class MainActivity : ComponentActivity() {
@@ -39,8 +49,41 @@ class MainActivity : ComponentActivity() {
         if(savedInstanceState==null) com.fopgang.umpooling.notifications.NotificationLinks.accept(intent)
         requestNotificationPermission()
         enableEdgeToEdge()
+        val storage = getSharedPreferences("display_preferences", MODE_PRIVATE)
+        val displayPreferences = mutableStateOf(
+            DisplayPreferences(
+                theme = ThemeMode.entries.firstOrNull { it.name == storage.getString("theme", null) }
+                    ?: ThemeMode.SYSTEM,
+                textSize = TextSize.entries.firstOrNull { it.name == storage.getString("text_size", null) }
+                    ?: TextSize.DEFAULT
+            )
+        )
+        val saveDisplayPreferences: (DisplayPreferences) -> Unit = { preferences ->
+            storage.edit()
+                .putString("theme", preferences.theme.name)
+                .putString("text_size", preferences.textSize.name)
+                .apply()
+            displayPreferences.value = preferences
+        }
+        val authViewModel = ViewModelProvider(this)[AuthViewModel::class.java]
         setContent {
-            UMPoolingTheme { UMPoolingApp(ViewModelProvider(this)[AuthViewModel::class.java]) }
+            val preferences = displayPreferences.value
+            val darkTheme = preferences.theme.isDark(isSystemInDarkTheme())
+            val systemDensity = LocalDensity.current
+            val density = if (preferences.textSize == TextSize.DEFAULT) systemDensity else {
+                Density(systemDensity.density, systemDensity.fontScale * preferences.textSize.multiplier)
+            }
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !darkTheme
+                    isAppearanceLightNavigationBars = !darkTheme
+                }
+            }
+            CompositionLocalProvider(LocalDensity provides density) {
+                UMPoolingTheme(darkTheme = darkTheme) {
+                    UMPoolingApp(authViewModel, displayPreferences, saveDisplayPreferences)
+                }
+            }
         }
     }
 }

@@ -20,6 +20,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontFamily
@@ -170,6 +173,7 @@ fun SustainabilityDashboardScreen(
     val weekTrips = if (demo) userStats.totalTrips / 2 else credits?.let { weekly.size }
     val monthCo2 = if (demo) userStats.totalCo2SavedKg else credits?.let { monthlyCredits.sumOf { row -> row.second } }
 
+    val dark = LocalBrandPalette.current.dark
     val base = MaterialTheme.typography
     fun androidx.compose.ui.text.TextStyle.dashboardStyle() = copy(fontFamily = DashboardFont)
     MaterialTheme(typography = base.copy(
@@ -182,7 +186,7 @@ fun SustainabilityDashboardScreen(
         labelSmall = base.labelSmall.dashboardStyle().copy(fontWeight = FontWeight.Bold)
     )) {
     ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(fontFamily = DashboardFont)) {
-    Column(Modifier.fillMaxSize().background(Color(0xFFFCEBE3))) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFFCEBE3).brandSurface).darkBrandBackdrop()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             if (demo || personalReady) {
                 ImpactHero(tier = { navigate("tier") }, totalCo2 = userStats.totalCo2SavedKg, insight = insight)
@@ -200,12 +204,12 @@ fun SustainabilityDashboardScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(stringResource(if (monthly) R.string.four_monthly_overview else R.string.four_weekly_overview),
-                                    style = MaterialTheme.typography.bodyMedium, color = PoolDesign.Secondary)
-                                Text(stringResource(R.string.four_co2_saved), style = MaterialTheme.typography.titleSmall, color = PoolDesign.Text)
+                                    style = MaterialTheme.typography.bodyMedium, color = PoolDesign.Secondary.brandInk)
+                                Text(stringResource(R.string.four_co2_saved), style = MaterialTheme.typography.titleSmall, color = PoolDesign.Text.brandInk)
                             }
                             PeriodSelector(monthly) { monthly = it }
                         }
-                        ImpactBarChart(bars, Modifier.heightIn(max = 120.dp))
+                        ImpactBarChart(bars, if (dark) Modifier.padding(top = 6.dp) else Modifier.heightIn(max = 120.dp))
                     }
                 }
                 DashboardPair(
@@ -239,10 +243,11 @@ fun SustainabilityDashboardScreen(
                                 if (top.isEmpty()) Text(stringResource(R.string.impact_no_cohorts))
                                 top.forEachIndexed { index, row ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Text("#${index + 1}", color = PoolDesign.Secondary)
+                                        Text("#${index + 1}", color = PoolDesign.Secondary.brandInk)
                                         Text(row.groupName, Modifier.weight(1f))
                                         Text(String.format(Locale.getDefault(), "%.2f kg", row.co2Kg),
-                                            fontWeight = FontWeight.ExtraBold, color = PoolDesign.Strong)
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (dark) MaterialTheme.colorScheme.primary else PoolDesign.Strong)
                                     }
                                 }
                             }
@@ -297,82 +302,135 @@ private fun ImpactHero(
     totalCo2: Double,
     insight: com.fopgang.umpooling.ai.PersonalInsight
 ) {
-    Column(Modifier.fillMaxWidth().background(Color(0xFFFF9E9C))
-        .then(Modifier.drawWithCache {
-            val topCoral = Brush.radialGradient(
-                listOf(Color(0xFFDD6952), Color.Transparent),
-                center = androidx.compose.ui.geometry.Offset(size.width * .91f, size.height * .12f),
-                radius = size.width * .63f
-            )
-            val lowerGlow = Brush.radialGradient(
-                listOf(Color(0xFFB66D5B).copy(alpha = .8f), Color.Transparent),
-                center = androidx.compose.ui.geometry.Offset(size.width * .15f, size.height * .94f),
-                radius = size.width * .47f
-            )
-            val bottomPink = Brush.radialGradient(
-                listOf(Color(0xFFFF8D8D), Color.Transparent),
-                center = androidx.compose.ui.geometry.Offset(size.width * .91f, size.height),
-                radius = size.width * .65f
-            )
-            onDrawBehind { drawRect(topCoral); drawRect(lowerGlow); drawRect(bottomPink) }
-        }).padding(horizontal = 24.dp).padding(top = 52.dp, bottom = 24.dp),
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
+    val heroFill = if (dark) Modifier.drawWithCache {
+        val glow = Brush.radialGradient(
+            listOf(colors.primary.copy(alpha = .22f), Color.Transparent),
+            center = Offset(0f, 0f),
+            radius = (size.width * .9f).coerceAtLeast(1f)
+        )
+        val fade = Brush.verticalGradient(listOf(colors.surface, colors.background.copy(alpha = .12f)))
+        onDrawBehind {
+            drawRect(fade)
+            drawRect(glow)
+        }
+    } else Modifier.background(Color(0xFFFF9E9C)).drawWithCache {
+        val topCoral = Brush.radialGradient(
+            listOf(Color(0xFFDD6952), Color.Transparent),
+            center = Offset(size.width * .91f, size.height * .12f),
+            radius = size.width * .63f
+        )
+        val lowerGlow = Brush.radialGradient(
+            listOf(Color(0xFFB66D5B).copy(alpha = .8f), Color.Transparent),
+            center = Offset(size.width * .15f, size.height * .94f),
+            radius = size.width * .47f
+        )
+        val bottomPink = Brush.radialGradient(
+            listOf(Color(0xFFFF8D8D), Color.Transparent),
+            center = Offset(size.width * .91f, size.height),
+            radius = size.width * .65f
+        )
+        onDrawBehind { drawRect(topCoral); drawRect(lowerGlow); drawRect(bottomPink) }
+    }
+    val foreground = if (dark) colors.onSurface else Color.White
+    var showTip by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().then(heroFill).padding(horizontal = 24.dp).padding(top = 52.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.four_your_impact), Modifier.weight(1f), fontSize = 25.sp, fontFamily = DashboardFont, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(stringResource(R.string.four_your_impact), Modifier.weight(1f), fontSize = 25.sp, fontFamily = DashboardFont, fontWeight = FontWeight.Bold, color = foreground)
         }
         HeroPair(first = { modifier ->
-            Surface(modifier.sizeIn(maxWidth = 134.dp).aspectRatio(1f), shape = CircleShape, color = Color.White.copy(alpha = .18f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = .8f))) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.four_you_saved), color = Color.White, style = MaterialTheme.typography.labelLarge)
+            val badge = if (dark) modifier.darkBrandGlass(CircleShape, highlighted = true)
+            else modifier.sizeIn(maxWidth = 134.dp).aspectRatio(1f)
+            Surface(badge, shape = CircleShape, color = if (dark) Color.Transparent else Color.White.copy(alpha = .18f),
+                border = BorderStroke(1.dp, if (dark) colors.primary.copy(alpha = .65f) else Color.White.copy(alpha = .8f))) {
+                Column(
+                    Modifier.heightIn(min = if (dark) 134.dp else 0.dp).padding(horizontal = 14.dp, vertical = if (dark) 16.dp else 14.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(stringResource(R.string.four_you_saved), color = foreground, style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center)
                     val co2Label = String.format(Locale.getDefault(), "%.1f", totalCo2)
-                    Text(co2Label, fontFamily = DashboardFont, fontWeight = FontWeight.ExtraBold, fontSize = 36.sp, lineHeight = 39.sp, color = Color.White)
-                    Text(stringResource(R.string.impact_co2_total), color = Color.White, style = MaterialTheme.typography.labelMedium,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text(co2Label, fontFamily = DashboardFont, fontWeight = FontWeight.ExtraBold,
+                        fontSize = 36.sp, lineHeight = 39.sp, color = if (dark) colors.primary else foreground, textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.impact_co2_total), color = foreground, style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center)
                 }
             }
         }, second = { modifier ->
-            Column(modifier, verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                Surface(shape = MaterialTheme.shapes.large, color = Color.White.copy(alpha = .18f), border = BorderStroke(1.dp, Color.White.copy(alpha = .6f))) {
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(if (dark) 8.dp else 0.dp)) {
+                val shape = MaterialTheme.shapes.large
+                Surface(Modifier.darkBrandGlass(shape), shape = shape,
+                    color = if (dark) Color.Transparent else Color.White.copy(alpha = .18f),
+                    border = if (dark) null else BorderStroke(1.dp, Color.White.copy(alpha = .6f))) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(insight.body, color = Color.White, fontSize = 13.sp, lineHeight = 17.sp)
-                        Text(insight.headline, color = Color.White, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(insight.body, color = foreground, fontSize = 13.sp, lineHeight = 17.sp)
+                        Text(insight.headline, color = if (dark) colors.primary else foreground, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
-                Surface(onClick = tier, shape = CircleShape, color = PoolDesign.Coral) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                val actionInk = if (dark) colors.onPrimary else PoolDesign.Text.brandInk
+                Surface(onClick = { if (dark) showTip = true else tier() }, shape = CircleShape,
+                    modifier = Modifier.darkBrandAction(CircleShape),
+                    color = if (dark) Color.Transparent else PoolDesign.Coral) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = if (dark) 48.dp else 36.dp).padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FeatureIcon(FeatureSymbol.Leaf)
-                        Text(insight.lowCarbonTip, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = PoolDesign.Text, maxLines = 1)
-                        FeatureIcon(FeatureSymbol.Chevron, Modifier.size(16.dp))
+                        FeatureIcon(FeatureSymbol.Leaf, tint = actionInk)
+                        Text(if (dark) stringResource(R.string.impact_explore_tips) else insight.lowCarbonTip,
+                            Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
+                            color = actionInk, maxLines = if (dark) Int.MAX_VALUE else 1)
+                        FeatureIcon(FeatureSymbol.Chevron, Modifier.size(16.dp), tint = actionInk)
                     }
                 }
             }
         })
     }
+    if (dark && showTip) {
+        AlertDialog(
+            onDismissRequest = { showTip = false },
+            title = { Text(stringResource(R.string.impact_explore_tips)) },
+            text = { Text(insight.lowCarbonTip) },
+            confirmButton = {
+                TextButton({ showTip = false; tier() }) { Text(stringResource(R.string.four_tier_title)) }
+            },
+            dismissButton = { TextButton({ showTip = false }) { Text(stringResource(R.string.close)) } },
+            containerColor = colors.surface
+        )
+    }
 }
 
 @Composable
 private fun CampusMetric(value: String, label: String, modifier: Modifier) {
-    Surface(modifier, color = PoolDesign.BackgroundAlt.copy(alpha = .55f), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Color.White)) {
+    val dark = LocalBrandPalette.current.dark
+    val shape = RoundedCornerShape(22.dp)
+    Surface(modifier.darkBrandGlass(shape), shape = shape,
+        color = if (dark) Color.Transparent else PoolDesign.BackgroundAlt.copy(alpha = .55f).brandSurface,
+        border = if (dark) null else BorderStroke(1.dp, Color.White)) {
         Column(Modifier.padding(14.dp)) {
-            Text(value, style = MaterialTheme.typography.headlineMedium, color = PoolDesign.Text)
-            Text(label, style = MaterialTheme.typography.bodySmall, color = PoolDesign.Secondary)
+            Text(value, style = MaterialTheme.typography.headlineMedium, color = PoolDesign.Text.brandInk)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = PoolDesign.Secondary.brandInk)
         }
     }
 }
 
 @Composable
 private fun PeriodSelector(monthly: Boolean, select: (Boolean) -> Unit) {
-    Surface(shape = CircleShape, color = PoolDesign.Track) {
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
+    Surface(Modifier.darkBrandGlass(CircleShape), shape = CircleShape,
+        color = if (dark) Color.Transparent else PoolDesign.Track.brandSurface) {
         Row(Modifier.selectableGroup().padding(4.dp)) {
             listOf(false to R.string.four_week_short, true to R.string.four_month_short).forEach { (value, label) ->
                 val title = stringResource(if (value) R.string.four_month else R.string.four_week)
-                Surface(shape = CircleShape, color = if (monthly == value) PoolDesign.Strong else Color.Transparent) {
-                    Box(Modifier.size(36.dp, 28.dp)
+                val selected = monthly == value
+                val treatment = if (selected) Modifier.darkBrandAction(CircleShape) else Modifier
+                Surface(treatment, shape = CircleShape,
+                    color = if (selected && !dark) PoolDesign.Strong else Color.Transparent) {
+                    Box(Modifier.size(if (dark) 48.dp else 36.dp, if (dark) 48.dp else 28.dp)
                         .selectable(monthly == value, role = Role.RadioButton, onClick = { select(value) })
                         .semantics { contentDescription = title }, contentAlignment = Alignment.Center) {
-                        Text(stringResource(label), color = if (monthly == value) Color.White else PoolDesign.Strong, style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(label), color = if (selected && dark) colors.onPrimary else if (selected) Color.White else PoolDesign.Strong.brandInk, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -381,6 +439,8 @@ private fun PeriodSelector(monthly: Boolean, select: (Boolean) -> Unit) {
 }
 
 @Preview(name = "Impact", widthDp = 390, heightDp = 844)
+@Preview(name = "Impact dark", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Impact dark compact Malay", widthDp = 320, heightDp = 844, fontScale = 1.4f, locale = "ms", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Preview(name = "Impact compact large text", widthDp = 320, heightDp = 720, fontScale = 1.5f)
 @Preview(name = "Impact wide", widthDp = 600, heightDp = 900)
 @Composable
@@ -396,28 +456,50 @@ private fun DashboardPair(modifier: Modifier = Modifier, first: @Composable (Mod
 
 @Composable
 private fun DashboardCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier, shape = RoundedCornerShape(30.dp), color = Color(0xFFFFFAF7).copy(alpha = .9f),
-        border = BorderStroke(1.dp, Color.White), shadowElevation = 3.dp) { Column(content = content) }
+    val shape = RoundedCornerShape(30.dp)
+    val dark = LocalBrandPalette.current.dark
+    Surface(
+        modifier.darkBrandGlass(shape, highlighted = true),
+        shape = shape,
+        color = if (dark) Color.Transparent else Color(0xFFFFFAF7).copy(alpha = .9f).brandSurface,
+        border = if (dark) null else BorderStroke(1.dp, Color.White),
+        shadowElevation = if (dark) 0.dp else 3.dp
+    ) { Column(content = content) }
 }
 
 @Composable
 private fun HeroPair(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-        first(Modifier.width(134.dp))
-        second(Modifier.weight(1f))
+    val dark = LocalBrandPalette.current.dark
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (dark && (this.maxWidth < 275.dp || fontScale > 1.25f)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                first(Modifier.width(if (fontScale > 1.25f) 176.dp else 134.dp))
+                second(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                first(Modifier.width(134.dp))
+                second(Modifier.weight(1f))
+            }
+        }
     }
 }
 
 @Composable
 private fun DashboardMetric(label: String, value: String, unit: String, modifier: Modifier, dark: Boolean = false) {
-    Surface(modifier.height(90.dp), shape = RoundedCornerShape(28.dp),
-        color = if (dark) PoolDesign.Strong else Color(0xFFFFDFCF),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = .8f))) {
+    val night = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(28.dp)
+    val size = if (night) modifier.heightIn(min = 90.dp) else modifier.height(90.dp)
+    Surface(size.darkBrandGlass(shape, highlighted = dark), shape = shape,
+        color = if (night) Color.Transparent else if (dark) PoolDesign.Strong else Color(0xFFFFDFCF).brandSurface,
+        border = if (night) null else BorderStroke(1.dp, Color.White.copy(alpha = .8f))) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (dark) PoolDesign.BackgroundAlt else PoolDesign.Text)
+            Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (night) colors.onSurfaceVariant else if (dark) PoolDesign.BackgroundAlt else PoolDesign.Text.brandInk)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(value, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else PoolDesign.Text)
-                Text(unit, Modifier.padding(bottom = 3.dp), fontSize = 13.sp, color = if (dark) PoolDesign.BackgroundAlt else PoolDesign.Text)
+                Text(value, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = if (night) colors.primary else if (dark) Color.White else PoolDesign.Text.brandInk)
+                Text(unit, Modifier.padding(bottom = 3.dp), fontSize = 13.sp, color = if (night) colors.onSurfaceVariant else if (dark) PoolDesign.BackgroundAlt else PoolDesign.Text.brandInk)
             }
         }
     }

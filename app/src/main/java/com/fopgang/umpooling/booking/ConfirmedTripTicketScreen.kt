@@ -1,5 +1,8 @@
 package com.fopgang.umpooling.booking
 
+import com.fopgang.umpooling.ui.theme.brandSurface
+import com.fopgang.umpooling.ui.theme.brandInk
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
@@ -139,14 +142,14 @@ fun ConfirmedTripTicketScreen(bookingId: String, back: () -> Unit, messageDriver
         if(loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let {Text(it,Modifier.padding(horizontal=20.dp),color=MaterialTheme.colorScheme.error)}
         if(details==null) TicketMap() else TicketMap(details.pickup,details.destination)
-        Surface(shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp), color = Color(0xFFFFD6D1).copy(alpha = .6f)) {
+        Surface(shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp), color = Color(0xFFFFD6D1).copy(alpha = .6f).brandSurface) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Surface(shape = CircleShape, color = Color(0xFFFAD0AC)) { Text(details?.status ?: "✓ Seat Confirmed",Modifier.padding(horizontal = 14.dp,vertical = 7.dp),color = Color(0xFFB65C28),fontWeight = FontWeight.Bold,fontSize = 15.sp) }
-                Surface(shape = RoundedCornerShape(28.dp),color = Color(0xFFFFF4F1)) {
+                Surface(shape = RoundedCornerShape(28.dp),color = Color(0xFFFFF4F1).brandSurface) {
                     Column(Modifier.padding(22.dp),verticalArrangement = Arrangement.spacedBy(18.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("Departure",color = RideMuted,fontSize = 12.sp,fontWeight = FontWeight.Bold)
+                                Text("Departure",color = RideMuted.brandInk,fontSize = 12.sp,fontWeight = FontWeight.Bold)
                                 Text(details?.departure ?: "Mon, 2 Nov · 08:15",fontSize = 22.sp,fontWeight = FontWeight.ExtraBold)
                             }
                             Surface(shape = CircleShape,color = RideInk,shadowElevation = 0.dp) { Text(details?.status ?: "Confirmed",Modifier.padding(10.dp),color = Color.White,fontSize = 12.sp,fontWeight = FontWeight.Bold) }
@@ -159,7 +162,7 @@ fun ConfirmedTripTicketScreen(bookingId: String, back: () -> Unit, messageDriver
                         TicketPerson(if(details==null) "HR" else "D",details?.driverName ?: "Hafiz Rahman",details?.vehicle ?: "Driver · Grey Myvi · WXY 4821",false,verified=details==null)
                         TicketPerson(if(details==null) "AS" else "P",details?.passengerName ?: "Aina Sofea (you)",if(details==null) "Passenger · Faculty of Engineering" else "Passenger",true,verified=details==null)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Glass(Modifier.weight(1f)) { Text("Seat",color = RideMuted,fontSize = 12.sp); Text(if(details==null && reservedSeats==1) "1 of 3 · Rear left" else "$reservedSeats seats reserved",fontSize = 16.sp,fontWeight = FontWeight.ExtraBold) }
+                            Glass(Modifier.weight(1f)) { Text("Seat",color = RideMuted.brandInk,fontSize = 12.sp); Text(if(details==null && reservedSeats==1) "1 of 3 · Rear left" else "$reservedSeats seats reserved",fontSize = 16.sp,fontWeight = FontWeight.ExtraBold) }
                             Glass(Modifier.weight(1f)) { Text("Suggested contribution",color = Color(0xFFA34E36),fontSize = 12.sp,fontWeight = FontWeight.Bold); if (details != null && details.costPerSeat == null) Text(stringResource(R.string.booking_snapshot_missing)) else {
                                 Text("RM ${String.format(java.util.Locale.getDefault(),"%.2f",details?.costPerSeat ?: 4.0)}",fontSize = 18.sp,fontWeight = FontWeight.ExtraBold)
                                 Text("Total RM ${String.format(java.util.Locale.getDefault(),"%.2f",reservedSeats*(details?.costPerSeat ?: 4.0))}",fontSize=12.sp)
@@ -176,7 +179,7 @@ fun ConfirmedTripTicketScreen(bookingId: String, back: () -> Unit, messageDriver
                                     index++
                                 }
                             }
-                            Text(details?.reference ?: bookingId,color = RideMuted,fontSize = 12.sp,fontWeight = FontWeight.Bold)
+                            Text(details?.reference ?: bookingId,color = RideMuted.brandInk,fontSize = 12.sp,fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -196,14 +199,14 @@ fun ConfirmedTripTicketScreen(bookingId: String, back: () -> Unit, messageDriver
 private fun TicketStop(label: String, place: String, destination: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(Modifier.padding(top = 5.dp).size(14.dp).background(if(destination) RideAccent else RideInk,if(destination) RoundedCornerShape(4.dp) else CircleShape))
-        Column { Text(label,color = RideMuted,fontSize = 11.sp,fontWeight = FontWeight.Bold); Text(place,fontSize = 16.sp,fontWeight = FontWeight.ExtraBold) }
+        Column { Text(label,color = RideMuted.brandInk,fontSize = 11.sp,fontWeight = FontWeight.Bold); Text(place,fontSize = 16.sp,fontWeight = FontWeight.ExtraBold) }
     }
 }
 @Composable
 private fun TicketPerson(initials: String, name: String, description: String, passenger: Boolean, verified:Boolean=true) {
     Row(verticalAlignment = Alignment.CenterVertically,horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(44.dp).background(if(passenger) Color.Black else Color(0xFFFCE0D2),CircleShape),contentAlignment = Alignment.Center) { Text(initials,color = if(passenger) Color.White else RideInk,fontWeight = FontWeight.Bold) }
-        Column(Modifier.weight(1f)) { Text(name,fontSize = 15.sp,fontWeight = FontWeight.ExtraBold); Text(description,color = RideMuted,fontSize = 12.sp,lineHeight = 16.sp) }
+        Column(Modifier.weight(1f)) { Text(name,fontSize = 15.sp,fontWeight = FontWeight.ExtraBold); Text(description,color = RideMuted.brandInk,fontSize = 12.sp,lineHeight = 16.sp) }
         if(verified) Surface(shape = CircleShape,color = Color(0xFFFFE2D3)) { Text("Verified",Modifier.padding(8.dp),fontSize = 11.sp,fontWeight = FontWeight.Bold,color = Color(0xFF84452D)) }
     }
 }

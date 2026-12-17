@@ -17,11 +17,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fopgang.umpooling.R
 import com.fopgang.umpooling.ui.theme.PoolDesign
+import com.fopgang.umpooling.ui.theme.LocalBrandPalette
 
 enum class FeatureSymbol { Back, Pin, Calendar, Bell, Lock, Check, Leaf, Chevron, Phone, Send }
 
 @Composable
-fun FeatureIcon(symbol: FeatureSymbol, modifier: Modifier = Modifier, tint: Color = PoolDesign.Strong, description: String? = null) {
+fun FeatureIcon(symbol: FeatureSymbol, modifier: Modifier = Modifier, tint: Color = if (symbol == FeatureSymbol.Back && LocalBrandPalette.current.dark) Color.White else PoolDesign.Strong,
+    description: String? = null) {
     val resource = when (symbol) {
         FeatureSymbol.Back -> R.drawable.login_frame
         FeatureSymbol.Pin -> R.drawable.home_frame9

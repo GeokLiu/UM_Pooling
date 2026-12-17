@@ -1,5 +1,10 @@
 package com.fopgang.umpooling.ui.components
 
+import com.fopgang.umpooling.ui.theme.darkBrandGlass
+import androidx.compose.ui.graphics.Brush
+import com.fopgang.umpooling.ui.theme.LocalBrandPalette
+import com.fopgang.umpooling.ui.theme.brandInk
+
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -15,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -83,8 +89,9 @@ internal fun CommuterNavigation(
         with(density) { measurer.measure(labels[index], if (tab == selected) selectedStyle else normalStyle).size.width.toDp() }
     }
 
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
-        color = Color.White) {
+    val shape = RoundedCornerShape(26.dp)
+    Surface(modifier.fillMaxWidth().darkBrandGlass(shape), shape = shape,
+        color = if (LocalBrandPalette.current.dark) Color.Transparent else Color.White) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp)) {
             val availableWidth = this.maxWidth
             val micSize = 52.dp
@@ -167,8 +174,21 @@ internal fun CommuterNavigation(
 
 @Composable
 private fun VoiceNavigationButton(size: Dp, navigate: (String) -> Unit) {
-    FilledIconButton(onClick = { navigate("voice") }, modifier = Modifier.size(size),
-        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.Black, contentColor = Color.White),
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
+    val halo = if (dark) Modifier.drawWithCache {
+        val fill = Brush.radialGradient(
+            .15f to colors.surface,
+            .67f to colors.surfaceVariant,
+            1f to colors.primary,
+            radius = (this.size.minDimension / 2).coerceAtLeast(1f),
+        )
+        onDrawBehind { drawCircle(fill) }
+    } else Modifier
+    FilledIconButton(onClick = { navigate("voice") },
+        modifier = Modifier.size(size).then(halo),
+        colors = IconButtonDefaults.filledIconButtonColors(containerColor = if (dark) Color.Transparent else Color.Black,
+            contentColor = Color.White),
         shape = CircleShape) {
         Icon(painterResource(R.drawable.home_group), stringResource(R.string.voice_request),
             Modifier.size(24.dp, 30.dp))
@@ -187,12 +207,18 @@ private fun CommuterNavigationItem(
     modifier: Modifier,
     horizontalPadding: Dp = 4.dp,
 ) {
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
+    val blush = if (dark) Brush.linearGradient(listOf(
+        androidx.compose.ui.graphics.lerp(colors.surfaceVariant, colors.primary, .32f),
+        colors.surfaceVariant,
+    )) else androidx.compose.ui.graphics.SolidColor(Color(0xFFFAD9D3))
     val itemModifier = modifier.heightIn(min = MinimumTarget)
         .then(if (selected) Modifier.clip(CircleShape).drawBehind {
             val inset = if (horizontal) 5.dp.toPx() else 2.dp.toPx()
             val pillHeight = (size.height - 2 * inset).coerceAtLeast(0f)
             drawRoundRect(
-                color = Color(0xFFFAD9D3),
+                brush = blush,
                 topLeft = Offset(0f, inset),
                 size = Size(size.width, pillHeight),
                 cornerRadius = CornerRadius(pillHeight / 2),
@@ -206,11 +232,11 @@ private fun CommuterNavigationItem(
         Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
             // The legacy PNGs have transparent margins. The Home vector fills its viewport.
             Icon(painterResource(tab.icon), contentDescription = null,
-                Modifier.size(if (tab == CommuterTab.Home) 16.dp else 22.dp), tint = NavInk)
+                Modifier.size(if (tab == CommuterTab.Home) 16.dp else 22.dp), tint = NavInk.brandInk)
         }
     }
     val text: @Composable () -> Unit = {
-        Text(displayLabel, Modifier.clearAndSetSemantics {}, color = NavInk, style = style,
+        Text(displayLabel, Modifier.clearAndSetSemantics {}, color = NavInk.brandInk, style = style,
             textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 
@@ -232,6 +258,7 @@ private fun CommuterNavigationItem(
 @Preview(name = "Notifications · English", widthDp = 390)
 @Preview(name = "Notifications · English · 200% text", widthDp = 320, fontScale = 2f)
 @Preview(name = "Notifications · Malay · 200% text", widthDp = 320, fontScale = 2f, locale = "ms")
+@Preview(name = "Notifications dark", widthDp = 390, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun NotificationsNavigationPreview() {
     UMPoolingTheme { CommuterNavigation(CommuterTab.Notifications, {}, Modifier.padding(8.dp)) }

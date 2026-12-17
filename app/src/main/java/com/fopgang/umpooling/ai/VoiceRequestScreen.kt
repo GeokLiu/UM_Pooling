@@ -1,5 +1,11 @@
 package com.fopgang.umpooling.ai
 
+import com.fopgang.umpooling.ui.theme.LocalBrandPalette
+import com.fopgang.umpooling.ui.theme.darkBrandBackdrop
+import com.fopgang.umpooling.ui.theme.darkBrandGlass
+import com.fopgang.umpooling.ui.theme.brandInk
+import com.fopgang.umpooling.ui.theme.lightBrandGlow
+
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -51,7 +57,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -217,20 +225,40 @@ fun VoiceRequestScreen(
             finishSpeech(null)
         }
     }
-    ProvideTextStyle(TextStyle(fontFamily = FontFamily.SansSerif, color = Color.White, fontSize = 15.sp)) {
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
+    val foreground = if (dark) colors.onBackground else Color.White
+    val inputShape = RoundedCornerShape(24.dp)
+    val inputSkin = if (dark) Modifier.darkBrandGlass(inputShape, highlighted = true) else {
+        Modifier.clip(inputShape)
+            .background(Brush.linearGradient(listOf(Color(0x77FFF5E7), Color(0x55FFC1B5))))
+            .drawWithCache {
+                val edge = Brush.radialGradient(
+                    listOf(Color.Transparent, Color.White.copy(alpha = .35f)),
+                    center = Offset(size.width * .5f, size.height * .5f), radius = (size.width * .55f).coerceAtLeast(1f)
+                )
+                onDrawBehind { drawRect(edge) }
+            }
+    }
+    ProvideTextStyle(TextStyle(fontFamily = FontFamily.SansSerif, color = foreground, fontSize = 15.sp)) {
         Box(Modifier.fillMaxSize().imePadding()) {
             VoiceBackdrop()
             Column(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 19.dp, vertical = 8.dp)) {
-                        Surface(shape = CircleShape, color = Color.White.copy(alpha = .12f),
-                            border = BorderStroke(.6.dp, Color.White.copy(alpha = .8f))) {
+                        Surface(
+                            modifier = Modifier.darkBrandGlass(CircleShape),
+                            shape = CircleShape,
+                            color = if (dark) Color.Transparent else Color.White.copy(alpha = .12f),
+                            border = if (dark) null else BorderStroke(.6.dp, Color.White.copy(alpha = .8f))
+                        ) {
                             IconButton(back, Modifier.size(48.dp)) {
                                 Image(painterResource(R.drawable.login_frame), stringResource(R.string.back),
-                                    Modifier.size(24.dp), colorFilter = ColorFilter.tint(Color.White))
+                                    Modifier.size(24.dp), colorFilter = ColorFilter.tint(foreground))
                             }
                         }
-                        Text(stringResource(R.string.book_ride), Modifier.align(Alignment.Center).padding(horizontal = 52.dp),
+                        Text(stringResource(R.string.book_ride),
+                            Modifier.align(Alignment.Center).padding(horizontal = 52.dp).semantics { heading() },
                             fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     }
                     Row(Modifier.fillMaxWidth().padding(horizontal = 19.dp, vertical = 8.dp),
@@ -238,27 +266,21 @@ fun VoiceRequestScreen(
                         Image(painterResource(R.drawable.voice_frame1), null, Modifier.size(84.dp),
                             contentScale = ContentScale.Fit)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(R.string.voice_request), fontSize = 21.sp,
+                            Text(stringResource(R.string.voice_request), fontSize = if (dark) 23.sp else 21.sp,
                                 lineHeight = 24.sp, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.ai_body), fontSize = 14.sp, lineHeight = 18.sp)
                         }
                     }
                     Box(
                         Modifier.fillMaxWidth().padding(horizontal = 19.dp, vertical = 4.dp)
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(Brush.linearGradient(listOf(Color(0x77FFF5E7), Color(0x55FFC1B5))))
-                            .drawWithCache {
-                                val edge = Brush.radialGradient(
-                                    listOf(Color.Transparent, Color.White.copy(alpha = .35f)),
-                                    center = Offset(size.width / 2, size.height / 2), radius = size.width * .55f
-                                )
-                                onDrawBehind { drawRect(edge) }
-                            }
+                            .then(inputSkin)
                     ) {
-                        Surface(
-                            Modifier.matchParentSize(), shape = RoundedCornerShape(24.dp),
-                            color = Color.Transparent, border = BorderStroke(1.dp, Color.White.copy(alpha = .6f))
-                        ) {}
+                        if (!dark) {
+                            Surface(
+                                Modifier.matchParentSize(), shape = inputShape,
+                                color = Color.Transparent, border = BorderStroke(1.dp, Color.White.copy(alpha = .6f))
+                            ) {}
+                        }
                         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             val requestLabel = stringResource(R.string.voice_request)
@@ -268,14 +290,14 @@ fun VoiceRequestScreen(
                                     .semantics { contentDescription = requestLabel },
                                 textStyle = TextStyle(fontFamily = FontFamily.SansSerif,
                                     fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold,
-                                    letterSpacing = (-.65).sp, color = Color.White),
-                                cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+                                    letterSpacing = (-.65).sp, color = foreground),
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(foreground),
                                 maxLines = 3,
                                 minLines = 2,
                                 readOnly = holding || awaitingSpeech || isParsing
                             )
                             Surface(shape = CircleShape,
-                                color = Color(0xFFCAC5C1).copy(alpha = .92f)) {
+                                color = if (dark) colors.primary else Color(0xFFCAC5C1).copy(alpha = .92f)) {
                                 IconButton(
                                     onClick = { submit(request) },
                                     modifier = Modifier.size(48.dp),
@@ -286,6 +308,13 @@ fun VoiceRequestScreen(
                                             modifier = Modifier.size(16.dp),
                                             color = Color.White,
                                             strokeWidth = 2.dp
+                                        )
+                                    } else if (dark) {
+                                        Icon(
+                                            painterResource(R.drawable.voice_frame3),
+                                            stringResource(R.string.send_request),
+                                            Modifier.size(22.dp),
+                                            tint = colors.onPrimary
                                         )
                                     } else {
                                         FigmaIcon(
@@ -300,7 +329,7 @@ fun VoiceRequestScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.try_example),
                         Modifier.padding(start = 35.dp), fontSize = 16.sp,
-                        lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFF1E9))
+                        lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = if (dark) foreground else Color(0xFFFFF1E9))
                     Spacer(Modifier.height(8.dp))
                     Column(Modifier.padding(horizontal = 19.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
@@ -311,7 +340,9 @@ fun VoiceRequestScreen(
                             val value = stringResource(text)
                             Surface(
                                 onClick = { if (!holding && !awaitingSpeech && !isParsing) request = value.trim('“', '”') },
-                                shape = CircleShape, color = Color.White.copy(alpha = .65f)
+                                modifier = Modifier.darkBrandGlass(CircleShape),
+                                shape = CircleShape,
+                                color = if (dark) Color.Transparent else Color.White.copy(alpha = .65f)
                             ) {
                                 Row(
                                     Modifier.fillMaxWidth().heightIn(min = 50.dp)
@@ -319,15 +350,22 @@ fun VoiceRequestScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                                 ) {
-                                    FigmaIcon(icon, Modifier.size(28.dp))
+                                    if (dark) {
+                                        Icon(painterResource(icon), null, Modifier.size(28.dp), tint = colors.primary)
+                                    } else {
+                                        FigmaIcon(icon, Modifier.size(28.dp))
+                                    }
                                     Text(value, Modifier.weight(1f), fontSize = 14.sp, lineHeight = 17.sp,
-                                        letterSpacing = (-.25).sp, color = Color(0xFF292929))
+                                        letterSpacing = (-.25).sp, color = Color(0xFF292929).brandInk)
                                 }
                             }
                         }
                     }
                 }
-                VoiceWaveform(Modifier.align(Alignment.CenterHorizontally).width(142.dp).height(14.dp))
+                VoiceWaveform(
+                    Modifier.align(Alignment.CenterHorizontally).width(142.dp).height(18.dp),
+                    color = if (dark) colors.primary else Color(0xFFFFEADB)
+                )
                 Spacer(Modifier.height(4.dp))
                 val canTalk = !isParsing && !awaitingSpeech
                 val start by rememberUpdatedState(::startSpeech)
@@ -335,7 +373,11 @@ fun VoiceRequestScreen(
                 val cancel by rememberUpdatedState(::endRecognition)
                 val talkLabel = stringResource(R.string.hold_talk)
                 Surface(
-                    Modifier.align(Alignment.CenterHorizontally).width(224.dp).heightIn(min = 48.dp)
+                    Modifier.align(Alignment.CenterHorizontally)
+                        .widthIn(max = if (dark) 320.dp else 224.dp)
+                        .fillMaxWidth(if (dark) .8f else 1f)
+                        .heightIn(min = if (dark) 56.dp else 48.dp)
+                        .darkBrandGlass(CircleShape, highlighted = true)
                         .clip(CircleShape)
                         .pointerInput(canTalk) {
                             if (canTalk) detectTapGestures(onPress = {
@@ -352,7 +394,8 @@ fun VoiceRequestScreen(
                                 true
                             }
                         },
-                    shape = CircleShape, color = Color(0xFF2C2C2C), contentColor = Color.White,
+                    shape = CircleShape, color = if (dark) Color.Transparent else Color(0xFF2C2C2C),
+                    contentColor = foreground,
                 ) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -369,7 +412,7 @@ fun VoiceRequestScreen(
                 TextButton({onManual(request)}, Modifier.align(Alignment.CenterHorizontally).height(30.dp),
                     contentPadding = PaddingValues(0.dp)) {
                     Text(stringResource(R.string.fill_manually), fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold, color = Color(0xFF6F6D66))
+                        fontWeight = FontWeight.Bold, color = if (dark) colors.onSurfaceVariant else Color(0xFF6F6D66))
                 }
                 Spacer(Modifier.height(4.dp))
             }
@@ -379,7 +422,19 @@ fun VoiceRequestScreen(
 
 @Composable
 private fun VoiceBackdrop() {
-    Box(Modifier.fillMaxSize().background(Color(0xFFC7B0AC)).drawWithCache {
+    if (LocalBrandPalette.current.dark) {
+        val colors = MaterialTheme.colorScheme
+        Box(Modifier.fillMaxSize().darkBrandBackdrop().drawWithCache {
+            val glow = Brush.radialGradient(
+                listOf(colors.tertiary.copy(alpha = .44f), colors.primary.copy(alpha = .16f), Color.Transparent),
+                Offset(size.width * .42f, size.height * .83f),
+                radius = (size.width * .57f).coerceAtLeast(1f),
+            )
+            onDrawBehind { drawRect(glow) }
+        })
+        return
+    }
+    Box(Modifier.fillMaxSize().background(Color(0xFFC7B0AC)).lightBrandGlow {
         val rose = Brush.radialGradient(listOf(Color(0xFF8B4056), Color.Transparent),
             Offset(size.width * .72f, size.height * .26f), size.width * .8f)
         val peach = Brush.radialGradient(listOf(Color(0xFFFFA77D), Color.Transparent),
@@ -397,25 +452,25 @@ private fun VoiceBackdrop() {
             contentScale = ContentScale.Crop, alpha = .9f)
         Column(Modifier.offset(x = (-38).dp, y = 91.dp).rotate(-35f).blur(2.dp)
             .clip(RoundedCornerShape(24.dp)).background(Color(0x66FFE3D4)).padding(22.dp)) {
-            Text("Soft", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text("Sounds", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Soft", Modifier.clearAndSetSemantics {}, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Sounds", Modifier.clearAndSetSemantics {}, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
         Column(Modifier.align(Alignment.BottomStart).offset(x = (-42).dp, y = (-127).dp)
             .rotate(34f).blur(2.dp).clip(RoundedCornerShape(24.dp))
             .background(Color(0x77FFEBDD)).padding(22.dp)) {
-            Text("Mellow", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text("Waves", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("Mellow", Modifier.clearAndSetSemantics {}, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("Waves", Modifier.clearAndSetSemantics {}, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
 
 @Composable
-private fun VoiceWaveform(modifier: Modifier) {
+private fun VoiceWaveform(modifier: Modifier, color: Color) {
     Canvas(modifier) {
         val heights = listOf(6, 6, 6, 6, 6, 8, 10, 15, 10, 8, 6, 5, 5, 5, 5)
         heights.forEachIndexed { index, height ->
             val x = index * size.width / (heights.size - 1)
-            drawLine(Color(0xFFFFEADB), Offset(x, size.height),
+            drawLine(color, Offset(x, size.height),
                 Offset(x, size.height - height.dp.toPx()), 3.dp.toPx(), StrokeCap.Round)
         }
     }
@@ -439,5 +494,7 @@ private fun VoiceSparkles(modifier: Modifier) {
 }
 
 @Preview(widthDp = 390, heightDp = 844)
+@Preview(name = "AI Smart Request dark", widthDp = 390, heightDp = 844,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun VoicePreview() { UMPoolingTheme { VoiceRequestScreen({}, {}) } }

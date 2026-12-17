@@ -103,8 +103,10 @@ fun HomeScreen(onNavigate: (String) -> Unit, onUnavailable: () -> Unit, modifier
     }
     val headerDate = today.format(dateFormatter)
     val profileLabel = stringResource(R.string.profile)
-    CompositionLocalProvider(LocalTextStyle provides HomeText, LocalMinimumInteractiveComponentSize provides 0.dp) {
-        Box(modifier.fillMaxSize().background(Color(0xFFFCEAE2)).drawWithCache {
+    val dark = LocalBrandPalette.current.dark
+    val searchShape = if (dark) CircleShape else RoundedCornerShape(16.dp)
+    CompositionLocalProvider(LocalTextStyle provides LocalBrandPalette.current.style(HomeText), LocalMinimumInteractiveComponentSize provides 0.dp) {
+        Box(modifier.fillMaxSize().background(Color(0xFFFCEAE2).brandSurface).darkBrandBackdrop().lightBrandGlow {
             val white = Brush.radialGradient(listOf(Color.White, Color.Transparent), Offset.Zero, size.width * .9f)
             val coral = Brush.radialGradient(listOf(Color(0xFFFF9290), Color.Transparent),
                 Offset(size.width * .65f, size.height * .37f), size.width * .8f)
@@ -114,12 +116,13 @@ fun HomeScreen(onNavigate: (String) -> Unit, onUnavailable: () -> Unit, modifier
         }) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(horizontal = 17.dp).padding(top = 55.dp, bottom = 24.dp + LocalCommuterNavigationPadding.current)
+                    .padding(horizontal = 17.dp).padding(top = if (dark) 14.dp else 55.dp, bottom = 24.dp + LocalCommuterNavigationPadding.current)
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween) {
                     LocationPicker(origin, { origin = it }) { chooseFromList, _ ->
-                        Surface(onClick = chooseFromList, shape = CircleShape, color = HomeWhite.copy(alpha = .88f)) {
+                        Surface(onClick = chooseFromList, modifier = Modifier.darkBrandGlass(CircleShape),
+                            shape = CircleShape, color = if (dark) Color.Transparent else HomeWhite.copy(alpha = .88f)) {
                             Row(Modifier.width(218.dp).heightIn(min = 46.dp).padding(horizontal = 17.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 FigmaIcon(R.drawable.home_frame9, Modifier.size(19.dp))
@@ -157,19 +160,20 @@ fun HomeScreen(onNavigate: (String) -> Unit, onUnavailable: () -> Unit, modifier
                     }
                 }
                 Text(headerDate, Modifier.padding(start = 3.dp),
-                    fontSize = 15.sp, lineHeight = 19.sp, color = Color(0xFF3D3D3D))
+                    fontSize = 15.sp, lineHeight = 19.sp, color = Color(0xFF3D3D3D).brandInk)
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(greetingRes), Modifier.padding(start = 3.dp),
                     fontSize = 36.sp, lineHeight = 35.sp, letterSpacing = (-.3).sp, fontWeight = FontWeight.ExtraBold)
                 Text(userDisplayName ?: stringResource(R.string.sample_name), Modifier.padding(start = 3.dp),
-                    fontFamily = FontFamily.Serif, fontSize = 34.sp, lineHeight = 35.sp, fontWeight = FontWeight.Black)
+                    fontFamily = FontFamily.Serif, fontSize = 34.sp, lineHeight = 35.sp, fontWeight = FontWeight.Black,
+                    color = if (dark) MaterialTheme.colorScheme.primary else HomeInk)
                 Spacer(Modifier.height(17.dp))
 
                 Surface(
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().darkBrandGlass(RoundedCornerShape(28.dp), highlighted = true),
                     shape = RoundedCornerShape(28.dp),
-                    color = Color.White.copy(alpha = .38f),
-                    border = BorderStroke(
+                    color = if (dark) Color.Transparent else Color.White.copy(alpha = .38f),
+                    border = if (dark) null else BorderStroke(
                         1.dp,
                         Color.White.copy(alpha = .9f)
                     )
@@ -237,11 +241,15 @@ fun HomeScreen(onNavigate: (String) -> Unit, onUnavailable: () -> Unit, modifier
                                     seats = seats,
                                 ))
                             },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).darkBrandAction(searchShape),
+                            shape = searchShape,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Black)) {
-                            FigmaIcon(R.drawable.home_frame5, Modifier.size(19.dp))
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (dark) Color.Transparent else Color.Black,
+                                contentColor = if (dark) MaterialTheme.colorScheme.onPrimary else Color.White,
+                            )) {
+                            if (dark) Icon(painterResource(R.drawable.home_frame5), null, Modifier.size(19.dp))
+                            else FigmaIcon(R.drawable.home_frame5, Modifier.size(19.dp))
                             Spacer(Modifier.width(13.dp))
 
                             Text(
@@ -249,7 +257,7 @@ fun HomeScreen(onNavigate: (String) -> Unit, onUnavailable: () -> Unit, modifier
                                 fontFamily = FontFamily.SansSerif,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = Color.White
+                                color = LocalContentColor.current
                             )
                         }
                     }
@@ -266,7 +274,7 @@ fun HomeScreen(onNavigate: (String) -> Unit, onUnavailable: () -> Unit, modifier
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val linkColor = Color(0xFF624657)
+                        val linkColor = Color(0xFF624657).brandInk
                         Text(stringResource(R.string.see_all), fontSize = 13.sp,
                             fontWeight = FontWeight.Bold, color = linkColor)
                         FeatureIcon(FeatureSymbol.Chevron, Modifier.size(11.dp), tint = linkColor)
@@ -290,7 +298,7 @@ fun HomeScreen(onNavigate: (String) -> Unit, onUnavailable: () -> Unit, modifier
                                 painterResource(R.drawable.home_vector),
                                 null,
                                 Modifier.align(Alignment.BottomStart).padding(start = 2.dp, bottom = 2.dp).size(10.dp, 9.dp),
-                                colorFilter = ColorFilter.tint(Color(0xFF170D20))
+                                colorFilter = ColorFilter.tint(if (LocalBrandPalette.current.dark) MaterialTheme.colorScheme.primary else Color(0xFF170D20))
                             )
                         }
                     }
@@ -339,14 +347,15 @@ private fun RouteInput(
     icon: Int,
 ) {
     LocationPicker(location, onLocationSelected, Modifier.fillMaxWidth()) { chooseFromList, _ ->
-        Surface(onClick = chooseFromList, modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp), color = HomeWhite.copy(alpha = .88f)) {
+        val shape = RoundedCornerShape(16.dp)
+        Surface(onClick = chooseFromList, modifier = Modifier.fillMaxWidth().darkBrandGlass(shape),
+            shape = shape, color = if (LocalBrandPalette.current.dark) Color.Transparent else HomeWhite.copy(alpha = .88f)) {
             Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 15.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 FigmaIcon(icon, Modifier.size(14.dp))
-                Text(label, fontSize = 14.sp, color = Color(0xFF606060))
+                Text(label, fontSize = 14.sp, color = Color(0xFF606060).brandInk)
                 Text(location?.name ?: hint, Modifier.weight(1f),
-                    color = if (location == null) PoolDesign.Placeholder else HomeInk,
+                    color = if (location == null) PoolDesign.Placeholder.brandInk else HomeInk.brandInk,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -360,11 +369,12 @@ private fun SmallField(
     label: String,
     action: () -> Unit
 ) {
+    val shape = RoundedCornerShape(18.dp)
     Surface(
         onClick = action,
-        modifier.heightIn(min = 42.dp),
-        shape = RoundedCornerShape(18.dp),
-        color = HomeWhite.copy(alpha = .88f)
+        modifier.heightIn(min = 42.dp).darkBrandGlass(shape),
+        shape = shape,
+        color = if (LocalBrandPalette.current.dark) Color.Transparent else HomeWhite.copy(alpha = .88f)
     ) {
         Row(
             Modifier.padding(horizontal = 13.dp, vertical = 4.dp),
@@ -428,12 +438,14 @@ private fun QuickAction(
     onClick: () -> Unit,
     icon: @Composable BoxScope.() -> Unit
 ) {
+    val dark = LocalBrandPalette.current.dark
+    val shape = RoundedCornerShape(16.dp)
     Surface(
         onClick = onClick,
-        modifier = modifier.fillMaxHeight(),
-        shape = RoundedCornerShape(16.dp),
-        color = Color(0xFFFCF5F1),
-        border = BorderStroke(0.5.dp, Color(0xFFF0C6BB))
+        modifier = modifier.fillMaxHeight().darkBrandGlass(shape),
+        shape = shape,
+        color = if (dark) Color.Transparent else Color(0xFFFCF5F1),
+        border = if (dark) null else BorderStroke(0.5.dp, Color(0xFFF0C6BB))
     ) {
         Column(
             Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
@@ -441,7 +453,7 @@ private fun QuickAction(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Box(
-                Modifier.size(34.dp).background(Color(0xFFFBE5DF), CircleShape),
+                Modifier.size(34.dp).background(if (dark) MaterialTheme.colorScheme.surfaceVariant else Color(0xFFFBE5DF), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Box(Modifier.size(24.dp), contentAlignment = Alignment.Center, content = icon)
@@ -452,7 +464,7 @@ private fun QuickAction(
                     fontSize = 12.sp,
                     lineHeight = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF170D20),
+                    color = Color(0xFF170D20).brandInk,
                     textAlign = TextAlign.Center,
                     letterSpacing = (-.3).sp
                 )
@@ -467,15 +479,15 @@ private fun QuickActionIcon(icon: Int) {
         painterResource(icon),
         contentDescription = null,
         modifier = Modifier.fillMaxSize(),
-        colorFilter = ColorFilter.tint(Color(0xFF170D20))
+        colorFilter = ColorFilter.tint(if (LocalBrandPalette.current.dark) MaterialTheme.colorScheme.primary else Color(0xFF170D20))
     )
 }
 
 @Composable
 fun RideCard(ride: RidePreview, onClick: () -> Unit) {
-    CompositionLocalProvider(LocalTextStyle provides HomeText, LocalMinimumInteractiveComponentSize provides 0.dp) {
+    CompositionLocalProvider(LocalTextStyle provides LocalBrandPalette.current.style(HomeText), LocalMinimumInteractiveComponentSize provides 0.dp) {
         Surface(onClick, Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
-            color = HomeWhite.copy(alpha = .8f), border = BorderStroke(1.dp, Color.White),
+            color = HomeWhite.copy(alpha = .8f).brandSurface, border = BorderStroke(1.dp, Color.White),
             shadowElevation = 2.dp) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -499,7 +511,7 @@ fun RideCard(ride: RidePreview, onClick: () -> Unit) {
                         ride.details,
                         fontSize = 13.sp,
                         lineHeight = 15.sp,
-                        color = Color(0xFF74635C)
+                        color = Color(0xFF74635C).brandInk
                     )
                 }
 
@@ -515,7 +527,7 @@ fun RideCard(ride: RidePreview, onClick: () -> Unit) {
 
                     Surface(
                         shape = CircleShape,
-                        color = Color(0xFFFFE2D3)
+                        color = Color(0xFFFFE2D3).brandSurface
                     ) {
                         Text(
                             stringResource(R.string.available),
@@ -526,7 +538,7 @@ fun RideCard(ride: RidePreview, onClick: () -> Unit) {
                             fontSize = 11.sp,
                             lineHeight = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF85412B)
+                            color = Color(0xFF85412B).brandInk
                         )
                     }
                 }
@@ -537,6 +549,7 @@ fun RideCard(ride: RidePreview, onClick: () -> Unit) {
 
 @Preview(widthDp = 390, heightDp = 844, showBackground = true)
 @Preview(name = "Compact", widthDp = 320, heightDp = 720)
+@Preview(name = "Dark", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun HomePreview() {
     UMPoolingTheme {

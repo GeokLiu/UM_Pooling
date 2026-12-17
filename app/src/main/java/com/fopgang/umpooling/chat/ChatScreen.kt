@@ -90,12 +90,12 @@ fun ChatScreen(back: () -> Unit, externalAction: () -> Unit, conversationId: Str
         labelMedium = base.labelMedium.copy(fontFamily = ChatFont, fontSize = 13.sp, fontWeight = FontWeight.Bold),
         labelSmall = base.labelSmall.copy(fontFamily = ChatFont, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     )) {
-    Column(Modifier.fillMaxSize().imePadding().background(Color(0xFFFCEBE3)).drawWithCache {
+    Column(Modifier.fillMaxSize().imePadding().background(Color(0xFFFCEBE3).brandSurface).darkBrandBackdrop().lightBrandGlow {
         val glow = Brush.radialGradient(listOf(Color(0xFFF7CCBD), Color.Transparent), Offset(size.width, size.height * .23f), size.width * .75f)
         val bottom = Brush.radialGradient(listOf(Color(0xFFF8CEBF), Color.Transparent), Offset(0f, size.height), size.width * .65f)
         onDrawBehind { drawRect(glow); drawRect(bottom) }
     }) {
-        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFFFF9D9C), Color(0xFFEA7664), Color(0xFFFF8C8D))), RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
+        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFFFF9D9C).brandSurface, Color(0xFFEA7664).brandSurface, Color(0xFFFF8C8D).brandSurface)), RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
             .padding(horizontal = 20.dp).padding(top = 52.dp, bottom = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Surface(shape = CircleShape, color = Color.White.copy(alpha = .12f), border = BorderStroke(1.dp, Color.White.copy(alpha = .6f))) {
@@ -127,7 +127,7 @@ fun ChatScreen(back: () -> Unit, externalAction: () -> Unit, conversationId: Str
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(R.string.four_quick1, R.string.four_quick2, R.string.four_quick3).forEach { resource ->
                 val text = stringResource(resource)
-                Surface(onClick = { if(!sending) draft = text }, shape = CircleShape, color = Color.White.copy(alpha = .85f),
+                Surface(onClick = { if(!sending) draft = text }, shape = CircleShape, color = Color.White.copy(alpha = .85f).brandSurface,
                     border = BorderStroke(1.dp, Color.White), shadowElevation = 4.dp) {
                     Box(Modifier.heightIn(min = 36.dp).padding(horizontal = 16.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
                         Text(text, style = MaterialTheme.typography.labelMedium)
@@ -138,7 +138,7 @@ fun ChatScreen(back: () -> Unit, externalAction: () -> Unit, conversationId: Str
         if(sending) LinearProgressIndicator(Modifier.fillMaxWidth())
         val hint = stringResource(R.string.four_message_hint)
         Surface(Modifier.padding(horizontal = 20.dp).padding(top = 6.dp, bottom = 34.dp).fillMaxWidth(),
-            shape = RoundedCornerShape(30.dp), color = Color.White.copy(alpha = .78f), shadowElevation = 8.dp,
+            shape = RoundedCornerShape(30.dp), color = Color.White.copy(alpha = .78f).brandSurface, shadowElevation = 8.dp,
             border = BorderStroke(1.dp, Color.White)) {
             Row(Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(externalAction, enabled = liveMessages==null) { FeatureIcon(FeatureSymbol.Pin, description = stringResource(R.string.share_location)) }
@@ -162,7 +162,7 @@ fun ChatScreen(back: () -> Unit, externalAction: () -> Unit, conversationId: Str
 
 @Composable
 private fun PickupSummary(share: () -> Unit, modifier: Modifier) {
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp), color = Color(0xFFFFF4EF), border = BorderStroke(1.dp, Color.White), shadowElevation = 9.dp) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp), color = Color(0xFFFFF4EF).brandSurface, border = BorderStroke(1.dp, Color.White), shadowElevation = 9.dp) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Surface(shape = RoundedCornerShape(22.dp), color = PoolDesign.CoralLight) {
                 Canvas(Modifier.size(64.dp)) {
@@ -180,7 +180,7 @@ private fun PickupSummary(share: () -> Unit, modifier: Modifier) {
                 Text(stringResource(R.string.four_pickup_title), style = MaterialTheme.typography.titleSmall, color = PoolDesign.Text)
                 Text(stringResource(R.string.four_pickup_meta), style = MaterialTheme.typography.bodySmall, color = PoolDesign.Secondary)
             }
-            Surface(onClick = share, shape = CircleShape, color = Color(0xFFFBDDD0), border = BorderStroke(1.dp, Color.White)) {
+            Surface(onClick = share, shape = CircleShape, color = Color(0xFFFBDDD0).brandSurface, border = BorderStroke(1.dp, Color.White)) {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FeatureIcon(FeatureSymbol.Pin, Modifier.size(14.dp))
                     Text(stringResource(R.string.four_share), fontFamily = ChatFont, fontSize = 12.sp, fontWeight = FontWeight.Bold)

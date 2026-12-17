@@ -1,5 +1,10 @@
 package com.fopgang.umpooling.ui.components
 
+import com.fopgang.umpooling.ui.theme.brandSurface
+import com.fopgang.umpooling.ui.theme.brandInk
+import com.fopgang.umpooling.ui.theme.darkBrandGlass
+import com.fopgang.umpooling.ui.theme.LocalBrandPalette
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.toggleable
@@ -21,7 +26,9 @@ import com.fopgang.umpooling.ui.theme.PoolDesign
 
 @Composable
 fun FeatureCard(modifier: Modifier = Modifier, dark: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    if (dark) Surface(modifier, shape = RoundedCornerShape(PoolDesign.CardRadius),
+    if (LocalBrandPalette.current.dark) {
+        GlassCard(modifier, radius = PoolDesign.CardRadius, highlighted = dark, content = content)
+    } else if (dark) Surface(modifier, shape = RoundedCornerShape(PoolDesign.CardRadius),
         color = PoolDesign.Strong, contentColor = Color.White, shadowElevation = 12.dp,
         border = BorderStroke(1.dp, Color.White.copy(alpha = .35f))) {
         Column(Modifier.background(PoolDesign.DarkGradient), content = content)
@@ -54,12 +61,12 @@ fun MetricCard(label: String, value: String, unit: String, modifier: Modifier = 
     FeatureCard(modifier, dark) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(label, style = MaterialTheme.typography.titleSmall,
-                color = if (dark) PoolDesign.CoralLight else PoolDesign.Strong)
+                color = if (dark) PoolDesign.CoralLight else PoolDesign.Strong.brandInk)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(value, style = MaterialTheme.typography.headlineLarge,
-                    color = if (dark) Color.White else PoolDesign.Text)
+                    color = if (dark) Color.White else PoolDesign.Text.brandInk)
                 Text(unit, Modifier.padding(bottom = 3.dp).weight(1f), style = MaterialTheme.typography.bodyMedium,
-                    color = if (dark) PoolDesign.BackgroundAlt else PoolDesign.Strong)
+                    color = if (dark) PoolDesign.BackgroundAlt else PoolDesign.Strong.brandInk)
             }
         }
     }
@@ -92,9 +99,9 @@ fun SettingsToggleRow(
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall,
-                color = (if (dark) Color.White else PoolDesign.Text).copy(alpha = if (enabled) 1f else .55f))
+                color = (if (dark) Color.White else PoolDesign.Text.brandInk).copy(alpha = if (enabled) 1f else .55f))
             Text(subtitle, style = MaterialTheme.typography.bodyMedium,
-                color = (if (dark) PoolDesign.CoralLight else PoolDesign.Secondary).copy(alpha = if (enabled) 1f else .55f))
+                color = (if (dark) PoolDesign.CoralLight else PoolDesign.Secondary.brandInk).copy(alpha = if (enabled) 1f else .55f))
         }
         Switch(checked, onCheckedChange = null, enabled = enabled,
             colors = SwitchDefaults.colors(checkedTrackColor = PoolDesign.Strong,
@@ -105,10 +112,13 @@ fun SettingsToggleRow(
 
 @Composable
 fun FeatureBackHeader(title: String, back: () -> Unit) {
+    val dark = LocalBrandPalette.current.dark
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(shape = CircleShape, color = Color.White.copy(alpha = .75f), border = BorderStroke(1.dp, Color.White)) {
+        Surface(Modifier.darkBrandGlass(CircleShape), shape = CircleShape,
+            color = if (dark) Color.Transparent else Color.White.copy(alpha = .75f).brandSurface,
+            border = if (dark) null else BorderStroke(1.dp, Color.White)) {
             IconButton(back) { FeatureIcon(FeatureSymbol.Back, description = stringResource(R.string.back)) }
         }
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = PoolDesign.Text)
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = PoolDesign.Text.brandInk)
     }
 }

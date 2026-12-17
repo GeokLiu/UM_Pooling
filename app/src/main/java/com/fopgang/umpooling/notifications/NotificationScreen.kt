@@ -1,5 +1,13 @@
 package com.fopgang.umpooling.notifications
 
+import com.fopgang.umpooling.ui.theme.brandSurface
+import com.fopgang.umpooling.ui.theme.LocalBrandPalette
+import com.fopgang.umpooling.ui.theme.darkBrandBackdrop
+import com.fopgang.umpooling.ui.theme.darkBrandGlass
+import com.fopgang.umpooling.ui.theme.darkBrandAction
+import com.fopgang.umpooling.ui.theme.brandInk
+import com.fopgang.umpooling.ui.theme.lightBrandGlow
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -68,11 +76,13 @@ fun NotificationScreen(
     modifier: Modifier = Modifier,
 ) {
     var selected by rememberSaveable { mutableStateOf<NotificationCategory?>(null) }
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
     val settingsLabel = stringResource(R.string.four_notification_settings)
     val filtered = entries.filter { selected == null || it.category == selected }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp, LocalTextStyle provides LocalTextStyle.current.copy(
-        fontFamily = RideFont, color = Ink, fontSize = 13.sp, lineHeight = 17.sp)) {
-        Box(modifier.fillMaxSize().background(Color(0xFFFCE9E0)).drawWithCache {
+        fontFamily = RideFont, color = Ink.brandInk, fontSize = 13.sp, lineHeight = 17.sp)) {
+        Box(modifier.fillMaxSize().background(Color(0xFFFCE9E0).brandSurface).darkBrandBackdrop().lightBrandGlow {
             val top = Brush.linearGradient(listOf(Color(0xFFFFFCFA), Color(0xFFFBD4C8)),
                 Offset.Zero, Offset(size.width, size.height * .22f))
             val glow = Brush.radialGradient(listOf(Color(0xFFFF9392), Color.Transparent),
@@ -83,18 +93,18 @@ fun NotificationScreen(
         }) {
             Column(Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 43.dp, bottom = 24.dp + LocalCommuterNavigationPadding.current),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (dark) 14.dp else 43.dp, bottom = 24.dp + LocalCommuterNavigationPadding.current),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         Box(Modifier.fillMaxWidth().heightIn(min = 46.dp), contentAlignment = Alignment.Center) {
                             Text(stringResource(R.string.notifications), fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                            Surface(onClick = back, modifier = Modifier.align(Alignment.CenterStart).size(46.dp),
-                                shape = CircleShape, color = Color.White.copy(alpha = .82f), border = BorderStroke(1.dp, Color.White)) {
-                                Box(contentAlignment = Alignment.Center) { FeatureIcon(FeatureSymbol.Back, description = stringResource(R.string.back)) }
+                            Surface(onClick = back, modifier = Modifier.align(Alignment.CenterStart).size(46.dp).darkBrandGlass(CircleShape),
+                                shape = CircleShape, color = if (dark) Color.Transparent else Color.White.copy(alpha = .82f), border = if (dark) null else BorderStroke(1.dp, Color.White)) {
+                                Box(contentAlignment = Alignment.Center) { FeatureIcon(FeatureSymbol.Back, tint = Ink.brandInk, description = stringResource(R.string.back)) }
                             }
                             Surface(onClick = { navigate("notification_settings") },
-                                modifier = Modifier.align(Alignment.CenterEnd).size(46.dp).semantics {contentDescription = settingsLabel},
-                                shape = CircleShape, color = Color.White.copy(alpha = .25f), border = BorderStroke(1.dp, Color.White)) {
+                                modifier = Modifier.align(Alignment.CenterEnd).size(46.dp).darkBrandGlass(CircleShape).semantics {contentDescription = settingsLabel},
+                                shape = CircleShape, color = if (dark) Color.Transparent else Color.White.copy(alpha = .25f), border = if (dark) null else BorderStroke(1.dp, Color.White)) {
                                 Box(contentAlignment = Alignment.Center) { SettingsGlyph() }
                             }
                         }
@@ -108,12 +118,14 @@ fun NotificationScreen(
                                     NotificationCategory.Bookings -> R.string.notif_bookings
                                     NotificationCategory.Messages -> R.string.notif_messages
                                 })
-                                Surface(onClick = { selected = category }, shape = CircleShape,
-                                    color = if(selected == category) Ink else Color.White.copy(alpha = .48f),
-                                    border = if(selected == category) null else BorderStroke(1.dp, Color.White)) {
+                                val active = selected == category
+                                val chip = if (active) Modifier.darkBrandAction(CircleShape) else Modifier.darkBrandGlass(CircleShape)
+                                Surface(onClick = { selected = category }, modifier = chip, shape = CircleShape,
+                                    color = if (dark) Color.Transparent else if (active) Ink else Color.White.copy(alpha = .48f),
+                                    border = if (dark || active) null else BorderStroke(1.dp, Color.White)) {
                                     Box(Modifier.heightIn(min = 36.dp).padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
                                         Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                                            color = if(selected == category) Color.White else Ink)
+                                            color = if (active) { if (dark) colors.onPrimary else Color.White } else Ink.brandInk)
                                     }
                                 }
                             }
@@ -121,11 +133,11 @@ fun NotificationScreen(
                     }
                     if(error != null) item { Text(error, color = MaterialTheme.colorScheme.error) }
                     if(filtered.isEmpty()) item {
-                        Surface(shape = RoundedCornerShape(24.dp), color = Color.White.copy(alpha = .65f)) {
+                        Surface(shape = RoundedCornerShape(24.dp), color = Color.White.copy(alpha = .65f).brandSurface) {
                             Column(Modifier.fillMaxWidth().padding(24.dp)) {
                                 Text(stringResource(R.string.notif_empty), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                 Text(stringResource(if (entries.isEmpty()) R.string.notif_empty_all else R.string.notif_empty_category),
-                                    color = Muted)
+                                    color = Muted.brandInk)
                             }
                         }
                     }
@@ -156,29 +168,34 @@ fun NotificationScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NotificationCard(item: NotificationItem, open: () -> Unit) {
-    Surface(onClick = open, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(25.dp),
-        color = Color.White.copy(alpha = .67f), border = BorderStroke(1.dp, Color.White)) {
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(25.dp)
+    Surface(onClick = open, modifier = Modifier.fillMaxWidth().darkBrandGlass(shape, highlighted = item.unread), shape = shape,
+        color = if (dark) Color.Transparent else Color.White.copy(alpha = .67f),
+        border = if (dark) null else BorderStroke(1.dp, Color.White)) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             NotificationIcon(item.glyph)
             Column(Modifier.weight(1f)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     Text(item.title, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 18.sp)
-                    if(item.time.isNotEmpty()) Text(item.time, Modifier.padding(start = 6.dp), color = Color(0xFF83655D), fontSize = 12.sp)
+                    if(item.time.isNotEmpty()) Text(item.time, Modifier.padding(start = 6.dp), color = Color(0xFF83655D).brandInk, fontSize = 12.sp)
                     if(item.unread) Box(Modifier.padding(start = 12.dp, top = 5.dp).size(8.dp).background(Coral, CircleShape))
                 }
-                Text(item.detail, color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
+                Text(item.detail, color = Muted.brandInk, fontSize = 13.sp, lineHeight = 17.sp)
                 if(item.action != null || item.badge != null) FlowRow(
                     Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     item.action?.let { label ->
-                        Surface(onClick = open, shape = CircleShape, color = Color.Black) {
+                        Surface(onClick = open, modifier = Modifier.darkBrandAction(CircleShape), shape = CircleShape,
+                            color = if (dark) Color.Transparent else Color.Black) {
                             Text(label, Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                                color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, lineHeight = 12.sp)
+                                color = if (dark) colors.onPrimary else Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, lineHeight = 12.sp)
                         }
                     }
                     item.badge?.let { label ->
-                        Surface(shape = CircleShape, color = Color.White.copy(alpha = .9f), modifier = Modifier.padding(top = 3.dp)) {
-                            Text(label, Modifier.padding(horizontal = 9.dp, vertical = 2.dp), color = Muted,
+                        Surface(shape = CircleShape, color = Color.White.copy(alpha = .9f).brandSurface, modifier = Modifier.padding(top = 3.dp)) {
+                            Text(label, Modifier.padding(horizontal = 9.dp, vertical = 2.dp), color = Muted.brandInk,
                                 fontWeight = FontWeight.SemiBold, fontSize = 10.sp, lineHeight = 14.sp)
                         }
                     }
@@ -190,14 +207,22 @@ private fun NotificationCard(item: NotificationItem, open: () -> Unit) {
 
 @Composable
 private fun NotificationIcon(glyph: NotificationGlyph) {
-    val bg = when(glyph) {
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
+    val iconColor = if (dark) {
+        if (glyph == NotificationGlyph.Group) colors.onPrimary else colors.primary
+    } else if (glyph in listOf(NotificationGlyph.Group, NotificationGlyph.Heart)) Color.White else Color(0xFFE65239)
+    val bg = if (dark) {
+        if (glyph == NotificationGlyph.Group) Brush.linearGradient(listOf(colors.tertiary, colors.primary))
+        else Brush.linearGradient(listOf(colors.surfaceVariant, colors.surface))
+    } else when(glyph) {
         NotificationGlyph.Group -> Brush.linearGradient(listOf(Color(0xFFFF8A70), Color(0xFFF36854)))
         NotificationGlyph.Heart -> Brush.linearGradient(listOf(Ink, Ink))
         else -> Brush.linearGradient(listOf(Color(0xFFFDDCD0), Color(0xFFFDDCD0)))
     }
     Box(Modifier.size(42.dp).background(bg, CircleShape), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(22.dp)) {
-            val color = if(glyph in listOf(NotificationGlyph.Group, NotificationGlyph.Heart)) Color.White else Color(0xFFE65239)
+            val color = iconColor
             val s = size.width / 24f
             fun path(block: Path.() -> Unit) = drawPath(Path().apply(block), color, style = Stroke(1.7f, cap = StrokeCap.Round, join = StrokeJoin.Round))
             withTransform({scale(s,s,Offset.Zero)}) {
@@ -228,14 +253,16 @@ private fun NotificationIcon(glyph: NotificationGlyph) {
 
 @Composable
 private fun SettingsGlyph() {
+    val ink = Ink.brandInk
+    val fill = Color(0xFFFCE9E0).brandSurface
     Canvas(Modifier.size(20.dp)) {
         val stroke = 1.5.dp.toPx()
-        drawLine(Ink,Offset(size.width*.18f,size.height*.3f),Offset(size.width*.82f,size.height*.3f),stroke,StrokeCap.Round)
-        drawLine(Ink,Offset(size.width*.18f,size.height*.7f),Offset(size.width*.82f,size.height*.7f),stroke,StrokeCap.Round)
-        drawCircle(Color(0xFFFCE9E0),3.dp.toPx(),Offset(size.width*.62f,size.height*.3f))
-        drawCircle(Ink,2.dp.toPx(),Offset(size.width*.62f,size.height*.3f),style=Stroke(stroke))
-        drawCircle(Color(0xFFFCE9E0),3.dp.toPx(),Offset(size.width*.38f,size.height*.7f))
-        drawCircle(Ink,2.dp.toPx(),Offset(size.width*.38f,size.height*.7f),style=Stroke(stroke))
+        drawLine(ink,Offset(size.width*.18f,size.height*.3f),Offset(size.width*.82f,size.height*.3f),stroke,StrokeCap.Round)
+        drawLine(ink,Offset(size.width*.18f,size.height*.7f),Offset(size.width*.82f,size.height*.7f),stroke,StrokeCap.Round)
+        drawCircle(fill,3.dp.toPx(),Offset(size.width*.62f,size.height*.3f))
+        drawCircle(ink,2.dp.toPx(),Offset(size.width*.62f,size.height*.3f),style=Stroke(stroke))
+        drawCircle(fill,3.dp.toPx(),Offset(size.width*.38f,size.height*.7f))
+        drawCircle(ink,2.dp.toPx(),Offset(size.width*.38f,size.height*.7f),style=Stroke(stroke))
     }
 }
 
@@ -266,5 +293,6 @@ private fun demoNotifications() = listOf(
 @Preview(name="Notifications",widthDp=390,heightDp=844)
 @Preview(name="Notifications narrow",widthDp=320,heightDp=720,fontScale=1.3f)
 @Preview(name="Notifications wide",widthDp=600,heightDp=900)
+@Preview(name = "Notifications dark", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun NotificationPreview() { UMPoolingTheme { DemoNotificationScreen({}, {}) } }

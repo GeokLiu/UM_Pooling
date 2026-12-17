@@ -1,4 +1,15 @@
 <resources>
+    <string name="show_password">Tunjukkan kata laluan</string>
+    <string name="hide_password">Sembunyikan kata laluan</string>
+    <string name="interface_and_display">Antara Muka dan Paparan</string>
+    <string name="display_dark_mode">Mod gelap</string>
+    <string name="display_theme_system">Ikut tetapan sistem</string>
+    <string name="display_theme_light">Cerah</string>
+    <string name="display_theme_dark">Gelap</string>
+    <string name="display_text_size">Saiz teks</string>
+    <string name="display_text_default">Lalai</string>
+    <string name="display_text_large">Besar</string>
+    <string name="display_text_extra_large">Sangat besar</string>
     <string name="nav_alerts">Makluman</string>
     <string name="back">Kembali</string>
     <string name="home">Utama</string>
@@ -146,6 +157,7 @@
     <string name="four_your_impact">Impak anda</string>
     <string name="four_date_range">26 Okt – 1 Nov</string>
     <string name="four_you_saved">Anda menjimatkan</string>
+    <string name="impact_explore_tips">Terokai tip</string>
     <string name="four_co2_this_week">kg CO₂ minggu ini</string>
     <string name="four_compared">Berbanding minggu lepas</string>
     <string name="four_more_ride">1 lagi perjalanan, rentetan baharu</string>
@@ -403,7 +415,6 @@
     <string name="library">Perpustakaan Utama</string>
     <string name="kl_sentral">KL Sentral</string>
     <string name="profile_name">Aina Sofea</string>
-    <string name="tier_level">Anak Benih · Tahap 2</string>
     <string name="ticket_date">Isn, 2 Nov · 08:15</string>
     <string name="pickup_lobby">Lobi utama, Kolej Kediaman 11</string>
     <string name="destination_eta">DESTINASI · TIBA SEKITAR 08:35</string>
@@ -430,9 +441,6 @@
     <string name="example1">“Perjalanan dari KK12 ke fakulti esok pukul 8 pagi untuk 2 orang.”</string>
     <string name="example2">“Saya hendak ke Perpustakaan UM hari ini pukul 2 petang, 1 tempat duduk.”</string>
     <string name="example3">“Dari KK1 ke KL Sentral petang Jumaat ini, 3 tempat duduk.”</string>
-    <string name="sample_stat_rides">12</string>
-    <string name="sample_stat_rating">4.9</string>
-    <string name="sample_stat_co2">22.8</string>
     <string name="booking_cap_loading">Memuatkan had sumbangan…</string>
     <string name="booking_cap_amount">Maksimum RM %1$.2f setiap tempat duduk</string>
     <string name="booking_cap_retry">Cuba muatkan had sumbangan semula</string>

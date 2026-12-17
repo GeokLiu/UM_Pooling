@@ -1,11 +1,22 @@
 package com.fopgang.umpooling.booking
 
+import com.fopgang.umpooling.ui.theme.LocalBrandPalette
+import com.fopgang.umpooling.ui.theme.darkBrandBackdrop
+import com.fopgang.umpooling.ui.theme.darkBrandGlass
+import com.fopgang.umpooling.ui.theme.darkBrandAction
+
+import com.fopgang.umpooling.ui.theme.brandSurface
+import com.fopgang.umpooling.ui.theme.brandInk
+import com.fopgang.umpooling.ui.theme.lightBrandGlow
+
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
@@ -172,9 +183,10 @@ fun OfferRideScreen(
     val amount = draft.contributionSen / 100f
     val context = LocalContext.current
 
-    ProvideTextStyle(TextStyle(fontFamily = OfferFont, color = OfferInk, fontSize = 14.sp, lineHeight = 19.sp)) {
+    val dark = LocalBrandPalette.current.dark
+    ProvideTextStyle(TextStyle(fontFamily = OfferFont, color = OfferInk.brandInk, fontSize = 14.sp, lineHeight = 19.sp)) {
         Box(
-            Modifier.fillMaxSize().background(Color(0xFFFCEAE2)).drawWithCache {
+            Modifier.fillMaxSize().background(Color(0xFFFCEAE2).brandSurface).darkBrandBackdrop().lightBrandGlow {
                 val light = Brush.radialGradient(listOf(Color(0xFFFFFDFC), Color.Transparent), Offset.Zero, size.width * 1.1f)
                 val peach = Brush.radialGradient(listOf(Color(0xFFFAD0C3), Color.Transparent), Offset(size.width, size.height * .2f), size.width * .95f)
                 val lower = Brush.radialGradient(listOf(Color(0xFFF9D3C4), Color.Transparent), Offset.Zero.copy(y = size.height), size.width * .8f)
@@ -195,15 +207,16 @@ fun OfferRideScreen(
                 ) {
                     Surface(
                         onClick = back,
+                        modifier = Modifier.darkBrandGlass(CircleShape),
                         shape = CircleShape,
-                        color = Color.White.copy(alpha = .85f),
-                        border = BorderStroke(1.dp, Color(0xFFF5D7CA))
+                        color = if (dark) Color.Transparent else Color.White.copy(alpha = .85f).brandSurface,
+                        border = if (dark) null else BorderStroke(1.dp, Color(0xFFF5D7CA))
                     ) {
                         Box(
                             modifier = Modifier.size(44.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            FeatureIcon(FeatureSymbol.Back, description = "Back")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = OfferInk.brandInk)
                         }
                     }
                     Text(
@@ -211,7 +224,7 @@ fun OfferRideScreen(
                         modifier = Modifier.weight(1f),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = OfferInk,
+                        color = OfferInk.brandInk,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -220,12 +233,13 @@ fun OfferRideScreen(
                 }
                 Surface(
                     shape = CircleShape,
-                    color = Color.White.copy(alpha = .65f),
-                    border = BorderStroke(1.dp, Color.White),
+                    color = if (dark) Color.Transparent else Color.White.copy(alpha = .65f),
+                    border = if (dark) null else BorderStroke(1.dp, Color.White),
                     shadowElevation = 0.dp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 6.dp)
+                        .darkBrandGlass(CircleShape)
                 ) {
                     Row(Modifier.fillMaxWidth().padding(5.dp)) {
                         listOf(stringResource(R.string.available_rides), stringResource(R.string.need_a_ride), stringResource(R.string.offer_a_ride)).forEachIndexed { index, title ->
@@ -240,15 +254,15 @@ fun OfferRideScreen(
                                     }
                                 },
                                 enabled = enabled,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).then(if (selected) Modifier.darkBrandAction(CircleShape) else Modifier),
                                 shape = CircleShape,
-                                color = if (selected) OfferInk else Color.Transparent,
-                                shadowElevation = if (selected) 6.dp else 0.dp
+                                color = if (selected && !dark) OfferInk else Color.Transparent,
+                                shadowElevation = if (selected && !dark) 6.dp else 0.dp
                             ) {
                                 Box(
                                     Modifier.heightIn(min = 38.dp)
                                         .background(
-                                            if (selected) Brush.verticalGradient(
+                                            if (selected && !dark) Brush.verticalGradient(
                                                 listOf(
                                                     Color(0xFF5A514D),
                                                     Color(0xFF282321)
@@ -264,10 +278,10 @@ fun OfferRideScreen(
                                         title,
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (selected) Color.White else OfferInk,
+                                        color = if (selected) { if (dark) MaterialTheme.colorScheme.onPrimary else Color.White } else OfferInk.brandInk,
                                         textAlign = TextAlign.Center,
-                                        maxLines = 1,
-                                        softWrap = false,
+                                        maxLines = if (dark) 2 else 1,
+                                        softWrap = dark,
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                 }
@@ -278,8 +292,9 @@ fun OfferRideScreen(
                 Spacer(Modifier.height(13.dp))
                 Box(Modifier.fillMaxWidth().offerSurface().padding(horizontal = 17.dp, vertical = 11.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        val routeOriginColor = OfferInk.brandInk
                         Canvas(Modifier.padding(top = 21.dp).width(19.dp).height(90.dp)) {
-                            drawCircle(OfferInk, 6.dp.toPx(), Offset(size.width / 2, 6.dp.toPx()))
+                            drawCircle(routeOriginColor, 6.dp.toPx(), Offset(size.width / 2, 6.dp.toPx()))
                             drawLine(OfferPeach, Offset(size.width / 2, 16.dp.toPx()), Offset(size.width / 2, 69.dp.toPx()), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
                             drawRoundRect(Color(0xFFF48B70), Offset(size.width / 2 - 7.dp.toPx(), 76.dp.toPx()), Size(14.dp.toPx(), 14.dp.toPx()), CornerRadius(4.dp.toPx()))
                         }
@@ -335,7 +350,7 @@ fun OfferRideScreen(
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.available_seats_label), fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold)
                         Row(Modifier.widthIn(max = 106.dp).fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            repeat(screenState.policy.maxSeats) { Box(Modifier.weight(1f).height(8.dp).background(if (it < seats) OfferInk else Color(0xFFFCE1D5), CircleShape)) }
+                            repeat(screenState.policy.maxSeats) { Box(Modifier.weight(1f).height(8.dp).background(if (it < seats) OfferInk.brandInk else Color(0xFFFCE1D5).brandSurface, CircleShape)) }
                         }
                     }
                     Box(Modifier.size(44.dp).offerSurface(CircleShape), contentAlignment = Alignment.Center) {
@@ -346,9 +361,9 @@ fun OfferRideScreen(
                         { draft = draft.copy(seats = (seats + 1).coerceAtMost(screenState.policy.maxSeats)) },
                         Modifier.size(46.dp),
                         enabled = enabled && seats < screenState.policy.maxSeats,
-                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.Black)
+                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = if (dark) MaterialTheme.colorScheme.primary else Color.Black, contentColor = if (dark) MaterialTheme.colorScheme.onPrimary else Color.White)
                     ) {
-                        Text("+", fontSize = 30.sp, lineHeight = 34.sp, color = Color.White)
+                        Text("+", fontSize = 30.sp, lineHeight = 34.sp, color = LocalContentColor.current)
                     }
                 }
                 Spacer(Modifier.height(13.dp))
@@ -356,8 +371,8 @@ fun OfferRideScreen(
                     Text(stringResource(R.string.suggested_contribution_label), fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(String.format(Locale.ENGLISH, "RM %.2f", amount), fontSize = 30.sp, lineHeight = 39.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(" " + stringResource(R.string.per_seat), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = OfferMuted)
-                        Box(Modifier.background(Color.White, CircleShape).padding(horizontal = 12.dp, vertical = 5.dp)) {
+                        Text(" " + stringResource(R.string.per_seat), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = OfferMuted.brandInk)
+                        Box(Modifier.background(Color.White.brandSurface, CircleShape).padding(horizontal = 12.dp, vertical = 5.dp)) {
                             Text(
                                 estimatedDistanceKm?.let { String.format(Locale.US, "%.1f km", it) } ?: "12.4 km",
                                 fontSize = 12.sp,
@@ -365,7 +380,7 @@ fun OfferRideScreen(
                             )
                         }
                     }
-                    Text("A fair share of fuel and toll, not a fare. You can adjust it.", fontSize = 13.sp, lineHeight = 17.sp, color = Color(0xFF584B45))
+                    Text("A fair share of fuel and toll, not a fare. You can adjust it.", fontSize = 13.sp, lineHeight = 17.sp, color = Color(0xFF584B45).brandInk)
                     Spacer(Modifier.height(10.dp))
                     GradientSlider(
                         value = amount,
@@ -380,20 +395,21 @@ fun OfferRideScreen(
                             if (screenState.policy.maxContributionSen > 200) "RM 2" else "RM 0",
                             String.format(Locale.getDefault(), "RM %.2f suggested", minOf(400, screenState.policy.maxContributionSen) / 100f),
                             String.format(Locale.getDefault(), "RM %.2f", screenState.policy.maxContributionSen / 100f)
-                        ).forEach { Text(it, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF594B44)) }
+                        ).forEach { Text(it, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF594B44).brandInk) }
                     }
                 }
                 Spacer(Modifier.height(21.dp))
                 RideFormFeedback(issues, submissionState)
                 Button(
                     submit,
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).shadow(16.dp, CircleShape, ambientColor = Color(0xFF796356), spotColor = Color(0xFF796356)),
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).shadow(16.dp, CircleShape, ambientColor = Color(0xFF796356), spotColor = Color(0xFF796356)).then(if (enabled) Modifier.darkBrandAction(CircleShape) else Modifier),
                     enabled = enabled,
                     shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                    colors = ButtonDefaults.buttonColors(containerColor = if (dark) Color.Transparent else Color.Black, contentColor = if (dark) MaterialTheme.colorScheme.onPrimary else Color.White)
                 ) {
-                    Text(if (isPosting) stringResource(R.string.publishing_offer) else stringResource(R.string.confirm_and_post_offer), fontFamily = OfferFont, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(if (isPosting) stringResource(R.string.publishing_offer) else stringResource(R.string.confirm_and_post_offer), fontFamily = OfferFont, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = LocalContentColor.current)
                     Spacer(Modifier.width(12.dp))
+                    val arrowColor = LocalContentColor.current
                     Canvas(Modifier.size(17.dp)) {
                         val path = Path().apply {
                             moveTo(2.dp.toPx(), size.height / 2)
@@ -402,7 +418,7 @@ fun OfferRideScreen(
                             lineTo(size.width * .85f, size.height / 2)
                             lineTo(size.width * .55f, size.height * .8f)
                         }
-                        drawPath(path, Color.White, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
+                        drawPath(path, arrowColor, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
                     }
                 }
             }
@@ -410,9 +426,11 @@ fun OfferRideScreen(
     }
 }
 
+@Composable
 private fun Modifier.offerSurface(shape: Shape = RoundedCornerShape(30.dp)): Modifier =
-    shadow(14.dp, shape, clip = false, ambientColor = Color(0xFFAE9180).copy(alpha = .7f), spotColor = Color(0xFFAE9180).copy(alpha = .7f))
-        .background(Brush.linearGradient(listOf(Color(0xFFFFFCFA).copy(alpha = .88f), Color(0xFFFDE7DE).copy(alpha = .7f))), shape)
+    if (LocalBrandPalette.current.dark) darkBrandGlass(shape, highlighted = true)
+    else shadow(14.dp, shape, clip = false, ambientColor = Color(0xFFAE9180).copy(alpha = .7f), spotColor = Color(0xFFAE9180).copy(alpha = .7f))
+        .background(Brush.linearGradient(listOf(Color(0xFFFFFCFA).copy(alpha = .88f).brandSurface, Color(0xFFFDE7DE).copy(alpha = .7f).brandSurface)), shape)
         .border(1.dp, Color.White, shape)
         .padding(1.dp).border(.7.dp, Color(0xFFF0CEBF), shape)
 
@@ -432,7 +450,7 @@ private fun OfferChoice(label: String, value: String, modifier: Modifier, compac
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(label, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = OfferMuted)
+            Text(label, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = OfferMuted.brandInk)
             Text(value, fontSize = 16.sp, lineHeight = 19.sp, fontWeight = FontWeight.ExtraBold)
         }
     }
@@ -441,6 +459,7 @@ private fun OfferChoice(label: String, value: String, modifier: Modifier, compac
 @Preview(name = "Reference", widthDp = 390, heightDp = 844)
 @Preview(name = "Small phone", widthDp = 320, heightDp = 640, fontScale = 1.15f)
 @Preview(name = "Tablet", widthDp = 800, heightDp = 1000)
+@Preview(name = "Dark", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun OfferRidePreview() { UMPoolingTheme { OfferRideScreen({}, {}, {}) } }
 

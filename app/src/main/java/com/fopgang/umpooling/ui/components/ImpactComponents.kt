@@ -15,6 +15,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fopgang.umpooling.R
 import com.fopgang.umpooling.ui.theme.PoolDesign
+import com.fopgang.umpooling.ui.theme.LocalBrandPalette
+import androidx.compose.ui.graphics.Brush
 import java.text.NumberFormat
 
 data class ImpactBar(val label: Int, val value: Float)
@@ -22,6 +24,8 @@ data class ImpactBar(val label: Int, val value: Float)
 /** Labels and values remain accessible independently of the decorative bar heights. */
 @Composable
 fun ImpactBarChart(bars: List<ImpactBar>, modifier: Modifier = Modifier) {
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
     val largest = bars.maxOfOrNull { it.value }?.coerceAtLeast(1f) ?: 1f
     val format = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -31,13 +35,28 @@ fun ImpactBarChart(bars: List<ImpactBar>, modifier: Modifier = Modifier) {
             val description = stringResource(R.string.four_chart_description, label, number)
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = description },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(Modifier.fillMaxWidth().height(84.dp), contentAlignment = Alignment.BottomCenter) {
-                    Box(Modifier.widthIn(max = 24.dp).fillMaxWidth().height(
-                        if (bar.value == 0f) 24.dp else (24 + 60 * bar.value / largest).dp)
-                        .background(if (bar.value == 0f) PoolDesign.Track else if (i % 3 == 1) PoolDesign.Strong else PoolDesign.CoralLight, CircleShape))
+                val barHeight = if (bar.value == 0f) 20.dp else (20 + 64 * bar.value / largest).dp
+                val barColor = when {
+                    bar.value == 0f -> colors.onSurfaceVariant.copy(alpha = .28f)
+                    i % 3 == 1 -> colors.onSurface
+                    else -> colors.primary
                 }
-                Text(label, style = MaterialTheme.typography.bodySmall, color = PoolDesign.Secondary, textAlign = TextAlign.Center)
-                Text(number, style = MaterialTheme.typography.labelMedium, color = PoolDesign.Text)
+                Box(Modifier.fillMaxWidth().height(84.dp), contentAlignment = Alignment.BottomCenter) {
+                    val fill = if (dark) {
+                        Modifier.background(Brush.verticalGradient(listOf(barColor, barColor.copy(alpha = .76f))), CircleShape)
+                    } else {
+                        Modifier.background(
+                            if (bar.value == 0f) PoolDesign.Track else if (i % 3 == 1) PoolDesign.Strong else PoolDesign.CoralLight,
+                            CircleShape
+                        )
+                    }
+                    Box(Modifier.widthIn(max = 24.dp).fillMaxWidth().height(
+                        if (dark) barHeight else if (bar.value == 0f) 24.dp else (24 + 60 * bar.value / largest).dp
+                    ).then(fill))
+                }
+                Text(label, style = MaterialTheme.typography.bodySmall,
+                    color = if (dark) colors.onSurfaceVariant else PoolDesign.Secondary, textAlign = TextAlign.Center)
+                Text(number, style = MaterialTheme.typography.labelMedium, color = if (dark) colors.onSurface else PoolDesign.Text)
             }
         }
     }

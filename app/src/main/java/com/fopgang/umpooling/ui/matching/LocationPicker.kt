@@ -1,6 +1,10 @@
 package com.fopgang.umpooling.ui.matching
 
+import com.fopgang.umpooling.ui.theme.LocalBrandPalette
+import com.fopgang.umpooling.ui.theme.darkBrandGlass
+
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +65,8 @@ fun LocationSelectorField(
     onLocationSelected: (CampusLocation) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val dark = LocalBrandPalette.current.dark
+    val shape = if (dark) RoundedCornerShape(6.dp) else androidx.compose.material3.OutlinedTextFieldDefaults.shape
     LocationPicker(selectedLocation, onLocationSelected, modifier) { chooseFromList, chooseOnMap ->
         OutlinedTextField(
             value = selectedLocation?.name ?: "",
@@ -75,7 +81,7 @@ fun LocationSelectorField(
                         Icon(
                             Icons.Default.Place,
                             contentDescription = stringResource(R.string.location_picker_map_action),
-                            tint = Color(0xFF8A3524)
+                            tint = if (dark) MaterialTheme.colorScheme.primary else Color(0xFF8A3524)
                         )
                     }
                     IconButton(onClick = chooseFromList) {
@@ -83,11 +89,12 @@ fun LocationSelectorField(
                     }
                 }
             },
-            modifier = Modifier.fillMaxWidth().clickable(onClick = chooseFromList),
+            modifier = Modifier.fillMaxWidth().darkBrandGlass(shape).clickable(onClick = chooseFromList),
+            shape = shape,
             enabled = false,
             colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
                 disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                disabledBorderColor = MaterialTheme.colorScheme.outline,
+                disabledBorderColor = if (dark) Color.Transparent else MaterialTheme.colorScheme.outline,
                 disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant

@@ -19,12 +19,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.withStyle
 import kotlinx.coroutines.delay
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -40,24 +45,22 @@ import com.fopgang.umpooling.ui.theme.*
 
 @Composable
 fun WelcomeScreen(navigate: (String) -> Unit) {
+    val dark = LocalBrandPalette.current.dark
     AuthDesignPage {
         Box(Modifier.fillMaxWidth().height(468.dp)) {
             Image(painterResource(R.drawable.welcome_universiti_malaya_campus_entrance_with_the_faculty_tower_and_university_sign),
                 null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(
                 listOf(Color(0x66321C14), Color(0x44321C14)))))
-            Surface(Modifier.align(Alignment.TopCenter).padding(top = 149.dp).size(152.dp, 139.dp),
-                shape = RoundedCornerShape(56.dp), color = Color(0xFFDED2C9).copy(alpha = .4f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = .3f))) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Image(painterResource(R.drawable.welcome_image2), null, Modifier.size(72.dp, 45.dp))
-                    Spacer(Modifier.height(8.dp))
-                    Text(buildAnnotatedString {
-                        withStyle(SpanStyle(color = Color.White)) { append("UM") }
-                        withStyle(SpanStyle(color = Color(0xFFF28A76))) { append("Pooling") }
-                    }, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                }
-            }
+            Image(
+                painter = painterResource(R.drawable.welcome_umpooling_logo),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.align(Alignment.TopCenter)
+                    .padding(top = 149.dp)
+                    .size(152.dp, 142.dp)
+                    .clip(RoundedCornerShape(54.dp)),
+                contentScale = ContentScale.FillBounds
+            )
             Surface(Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = 66.dp).width(226.dp),
                 shape = RoundedCornerShape(29.dp), color = Color.Transparent,
                 border = BorderStroke(1.dp, Color.White.copy(alpha = .75f))) {
@@ -70,12 +73,12 @@ fun WelcomeScreen(navigate: (String) -> Unit) {
                                 shape = CircleShape, color = if (index == 0) Color(0xFFFFE2D6) else Color(0xFFF18F75),
                                 border = BorderStroke(2.dp, Color.White)) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Text(initials, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Text(initials, Modifier.clearAndSetSemantics {}, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
                     }
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                         Text(stringResource(R.string.welcome_route), color = Color.White, fontSize = 15.sp,
                             lineHeight = 19.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.4).sp)
                         Text(stringResource(R.string.welcome_meta), color = Color.White, fontSize = 13.sp, lineHeight = 16.sp)
@@ -92,10 +95,14 @@ fun WelcomeScreen(navigate: (String) -> Unit) {
                 }
             }
         }
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp),
-            color = Color(0xFFFFF9F6), border = BorderStroke(1.dp, Color.White)) {
+        val panelShape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp)
+        Surface(Modifier.fillMaxWidth().darkBrandGlass(panelShape, highlighted = true), shape = panelShape,
+            color = if (dark) Color.Transparent else Color(0xFFFFF9F6).brandSurface,
+            border = if (dark) null else BorderStroke(1.dp, Color.White)) {
             Column(Modifier.padding(horizontal = 25.dp).padding(top = 28.dp, bottom = 28.dp)) {
-                Surface(shape = CircleShape, color = Color(0xFFF3DED4), border = BorderStroke(1.dp, Color.White)) {
+                Surface(Modifier.darkBrandGlass(CircleShape), shape = CircleShape,
+                    color = if (dark) Color.Transparent else Color(0xFFF3DED4),
+                    border = if (dark) null else BorderStroke(1.dp, Color.White)) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         FigmaIcon(R.drawable.welcome_frame, Modifier.size(15.dp))
@@ -103,27 +110,31 @@ fun WelcomeScreen(navigate: (String) -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Text(stringResource(R.string.welcome_title).replace("lighten the campus.", "lighten\nthe campus."), fontSize = 29.sp, lineHeight = 34.sp,
+                Text(stringResource(R.string.welcome_title).replace("lighten the campus.", "lighten\nthe campus."),
+                    Modifier.semantics { heading() }, fontSize = 29.sp, lineHeight = 34.sp,
                     fontWeight = FontWeight.ExtraBold, letterSpacing = (-.5).sp)
                 Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.welcome_body), fontSize = 16.sp, lineHeight = 22.sp, color = AuthMuted)
+                Text(stringResource(R.string.welcome_body), fontSize = 16.sp, lineHeight = 22.sp, color = AuthMuted.brandInk)
                 Spacer(Modifier.height(26.dp))
-                Surface(onClick = { navigate("register") }, shape = CircleShape, color = Color.Transparent,
+                if (dark) AuthAction(stringResource(R.string.get_started)) { navigate("register") }
+                else Surface(onClick = { navigate("register") }, modifier = Modifier.semantics { role = Role.Button },
+                    shape = CircleShape, color = Color.Transparent,
                     shadowElevation = 12.dp, border = BorderStroke(1.dp, Color(0xFF887F78))) {
                     Box(Modifier.fillMaxWidth().height(56.dp).background(Brush.linearGradient(
                         listOf(Color(0xFF62564F), Color(0xFF27221F)))) , contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.get_started), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text("›››", Modifier.align(Alignment.CenterEnd).padding(end = 17.dp),
+                        Text("›››", Modifier.align(Alignment.CenterEnd).padding(end = 17.dp).clearAndSetSemantics {},
                             color = Color.White, fontSize = 25.sp, letterSpacing = 1.sp)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Button({ navigate("login") }, Modifier.fillMaxWidth().height(56.dp), shape = CircleShape,
+                if (dark) AuthAction(stringResource(R.string.already_account), secondary = true) { navigate("login") }
+                else Button({ navigate("login") }, Modifier.fillMaxWidth().height(56.dp), shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFFCFA)),
                     border = BorderStroke(1.dp, Color(0xFFB1AAA4)),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp)) {
                     Text(stringResource(R.string.already_account), fontFamily = FontFamily.SansSerif,
-                        fontSize = 17.sp, fontWeight = FontWeight.Bold, color = AuthInk)
+                        fontSize = 17.sp, fontWeight = FontWeight.Bold, color = AuthInk.brandInk)
                 }
             }
         }
@@ -133,6 +144,8 @@ fun WelcomeScreen(navigate: (String) -> Unit) {
 @Composable
 fun AuthScreen(register: Boolean, navigate: (String) -> Unit, back: () -> Unit, message: (Int) -> Unit,
     state: AuthUiState = AuthUiState(), onSubmit: (AuthSubmission) -> Unit = {}) {
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
@@ -154,10 +167,11 @@ fun AuthScreen(register: Boolean, navigate: (String) -> Unit, back: () -> Unit, 
         }
         Spacer(Modifier.height(28.dp))
         Text(stringResource(if (register) R.string.create_account else R.string.welcome_back),
+            Modifier.semantics { heading() },
             fontSize = if (register) 29.sp else 31.sp, lineHeight = 38.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.8).sp)
         Spacer(Modifier.height(6.dp))
         Text(stringResource(if (register) R.string.register_body else R.string.login_body),
-            fontSize = 15.sp, lineHeight = 21.sp, color = AuthMuted)
+            fontSize = 15.sp, lineHeight = 21.sp, color = AuthMuted.brandInk)
         Spacer(Modifier.height(if (register) 20.dp else 28.dp))
         if (register) {
             AuthInput(stringResource(R.string.full_name), name, { name = it }, stringResource(R.string.name_hint), enabled = !state.busy)
@@ -178,20 +192,24 @@ fun AuthScreen(register: Boolean, navigate: (String) -> Unit, back: () -> Unit, 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.i_am), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 AuthChoice(stringResource(R.string.student), !staff) { staff = false }
-                Surface(shape = CircleShape, color = Color.White.copy(alpha = .75f), border = BorderStroke(1.dp, Color(0xFFF4CEBD))) {
+                Surface(Modifier.darkBrandGlass(CircleShape), shape = CircleShape,
+                    color = if (dark) Color.Transparent else Color.White.copy(alpha = .75f).brandSurface,
+                    border = if (dark) null else BorderStroke(1.dp, Color(0xFFF4CEBD))) {
                     AuthChoice(stringResource(R.string.staff), staff) { staff = true }
                 }
             }
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Checkbox(accepted, { accepted = it }, Modifier.size(22.dp),
-                    colors = CheckboxDefaults.colors(checkedColor = AuthInk, uncheckedColor = AuthInk))
-                Text(stringResource(R.string.guidelines), Modifier.weight(1f), fontSize = 14.sp, lineHeight = 19.sp, color = AuthMuted)
+                    colors = CheckboxDefaults.colors(checkedColor = if (dark) colors.primary else AuthInk,
+                        uncheckedColor = if (dark) colors.outline else AuthInk,
+                        checkmarkColor = if (dark) colors.onPrimary else Color.White))
+                Text(stringResource(R.string.guidelines), Modifier.weight(1f), fontSize = 14.sp, lineHeight = 19.sp, color = AuthMuted.brandInk)
             }
             Spacer(Modifier.height(18.dp))
         } else {
             TextButton({ navigate("forgot") }, Modifier.align(Alignment.End).heightIn(min = 33.dp), contentPadding = PaddingValues(0.dp)) {
-                Text(stringResource(R.string.forgot_password), color = AuthAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.forgot_password), color = AuthAccent.brandInk, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(14.dp))
         }
@@ -207,11 +225,14 @@ fun AuthScreen(register: Boolean, navigate: (String) -> Unit, back: () -> Unit, 
         if (!register) {
             Spacer(Modifier.height(13.dp))
             TextButton({ navigate("register") }, Modifier.align(Alignment.CenterHorizontally).heightIn(min = 32.dp), contentPadding = PaddingValues(0.dp)) {
-                Text(stringResource(R.string.new_account), fontSize = 15.sp, color = AuthAccent)
+                Text(stringResource(R.string.new_account), fontSize = 15.sp, color = AuthAccent.brandInk)
             }
             Spacer(Modifier.height(76.dp))
-            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
-                color = Color(0xFFFFE8DE), border = BorderStroke(1.dp, Color.White), shadowElevation = 6.dp) {
+            val noticeShape = RoundedCornerShape(28.dp)
+            Surface(Modifier.fillMaxWidth().darkBrandGlass(noticeShape, highlighted = true), shape = noticeShape,
+                color = if (dark) Color.Transparent else Color(0xFFFFE8DE).brandSurface,
+                border = if (dark) null else BorderStroke(1.dp, Color.White),
+                shadowElevation = if (dark) 0.dp else 6.dp) {
                 Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Surface(shape = MaterialTheme.shapes.small, color = Ink) {
                         FigmaIcon(R.drawable.login_frame4, Modifier.padding(10.dp).size(20.dp))
@@ -223,7 +244,7 @@ fun AuthScreen(register: Boolean, navigate: (String) -> Unit, back: () -> Unit, 
         // Keep the existing explicit demo entry separate from the form actions.
         Spacer(Modifier.height(if (register) 70.dp else 30.dp))
         TextButton({ navigate("demo") }, Modifier.align(Alignment.CenterHorizontally), enabled = !state.busy) {
-            Text(stringResource(R.string.explore_demo), fontSize = 13.sp, color = AuthAccent)
+            Text(stringResource(R.string.explore_demo), fontSize = 13.sp, color = AuthAccent.brandInk)
         }
         Spacer(Modifier.height(20.dp))
         }
@@ -233,6 +254,8 @@ fun AuthScreen(register: Boolean, navigate: (String) -> Unit, back: () -> Unit, 
 @Composable
 fun VerificationScreen(back: () -> Unit, message: (Int) -> Unit, navigate: (String) -> Unit,
     state: AuthUiState = AuthUiState(), onVerify: (String) -> Unit = {}, onResend: () -> Unit = {}) {
+    val dark = LocalBrandPalette.current.dark
+    val colors = MaterialTheme.colorScheme
     var code by rememberSaveable { mutableStateOf("") }
     var codeFocused by remember { mutableStateOf(false) }
     var cursorVisible by remember { mutableStateOf(true) }
@@ -259,22 +282,25 @@ fun VerificationScreen(back: () -> Unit, message: (Int) -> Unit, navigate: (Stri
                 }
             }
         }
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp),
-            color = Color.White.copy(alpha = .85f), border = BorderStroke(1.dp, Color.White)) {
+        val panelShape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp)
+        Surface(Modifier.fillMaxWidth().darkBrandGlass(panelShape, highlighted = true), shape = panelShape,
+            color = if (dark) Color.Transparent else Color.White.copy(alpha = .85f).brandSurface,
+            border = if (dark) null else BorderStroke(1.dp, Color.White)) {
             Column(Modifier.padding(horizontal = 24.dp).padding(top = 27.dp, bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.verify_title), fontSize = 28.sp, lineHeight = 35.sp,
                     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, letterSpacing = (-.7).sp)
                 Spacer(Modifier.height(9.dp))
                 Text(stringResource(R.string.verify_body), fontSize = 15.sp, lineHeight = 21.sp,
-                    color = AuthMuted, textAlign = TextAlign.Center)
-                (state.access as? AuthAccess.VerificationRequired)?.let { Text(it.email, color = AuthMuted) }
+                    color = AuthMuted.brandInk, textAlign = TextAlign.Center)
+                (state.access as? AuthAccess.VerificationRequired)?.let { Text(it.email, color = AuthMuted.brandInk) }
                 AuthFeedback(state)
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     listOf("@siswa.um.edu.my", "@um.edu.my").forEach { domain ->
-                        Surface(shape = CircleShape, color = Color(0xFFFFE4D7).copy(alpha = .75f),
-                            border = BorderStroke(1.dp, Color.White)) {
+                        Surface(Modifier.darkBrandGlass(CircleShape), shape = CircleShape,
+                        color = if (dark) Color.Transparent else Color(0xFFFFE4D7).copy(alpha = .75f),
+                        border = if (dark) null else BorderStroke(1.dp, Color.White)) {
                             Text(domain, Modifier.padding(horizontal = 15.dp, vertical = 9.dp), fontSize = 14.sp,
                                 lineHeight = 16.sp, fontWeight = FontWeight.Bold)
                         }
@@ -294,23 +320,24 @@ fun VerificationScreen(back: () -> Unit, message: (Int) -> Unit, navigate: (Stri
                                 repeat(6) { index ->
                                     val active = codeFocused && index == code.length
                                     Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) {
-                                        if (active) {
+                                        if (active && !dark) {
                                             Box(Modifier.matchParentSize().background(Color(0xFFDFDAD6), RoundedCornerShape(19.dp)))
                                         }
                                         Surface(
                                             Modifier.fillMaxSize().padding(if (active) 3.dp else 0.dp),
                                             shape = RoundedCornerShape(18.dp),
-                                            color = Color(0xFFFFFDFC),
+                                            color = if (dark) colors.surfaceVariant else Color(0xFFFFFDFC),
                                             border = BorderStroke(if (active) 2.dp else 1.dp,
-                                                if (active) AuthInk else Color(0xFFF6D5C7))
+                                                if (dark) { if (active) colors.primary else colors.outlineVariant }
+                                                else if (active) AuthInk else Color(0xFFF6D5C7))
                                         ) {
-                                            Box(Modifier.background(Brush.verticalGradient(listOf(
+                                            Box(if (dark) Modifier else Modifier.background(Brush.verticalGradient(listOf(
                                                 Color(0xFFFFECE3).copy(alpha = .45f), Color.White.copy(alpha = .8f),
                                                 Color(0xFFFFF7F2)))), contentAlignment = Alignment.Center) {
                                                 Text(code.getOrNull(index)?.toString().orEmpty(), fontSize = 24.sp,
-                                                    fontWeight = FontWeight.Bold, color = AuthInk)
+                                                    fontWeight = FontWeight.Bold, color = AuthInk.brandInk)
                                                 if (active && cursorVisible) {
-                                                    Box(Modifier.width(2.dp).height(24.dp).background(AuthInk))
+                                                    Box(Modifier.width(2.dp).height(24.dp).background(if (dark) colors.primary else AuthInk))
                                                 }
                                             }
                                         }
@@ -320,10 +347,14 @@ fun VerificationScreen(back: () -> Unit, message: (Int) -> Unit, navigate: (Stri
                         }
                     })
                 Spacer(Modifier.height(16.dp))
-                Surface(shape = RoundedCornerShape(30.dp), color = Color.Transparent,
-                    border = BorderStroke(1.dp, Color.White), shadowElevation = 1.dp) {
-                    Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFF9F5), Color(0xFFFDE1D4))))
-                        .padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                val stepsShape = RoundedCornerShape(30.dp)
+                Surface(Modifier.darkBrandGlass(stepsShape), shape = stepsShape, color = Color.Transparent,
+                    border = if (dark) null else BorderStroke(1.dp, Color.White),
+                    shadowElevation = if (dark) 0.dp else 1.dp) {
+                    val stepsFill = if (dark) Modifier else Modifier.background(
+                        Brush.linearGradient(listOf(Color(0xFFFFF9F5).brandSurface, Color(0xFFFDE1D4).brandSurface))
+                    )
+                    Column(stepsFill.padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                         listOf(R.string.verify_step1, R.string.verify_step2, R.string.verify_step3).forEachIndexed { index, step ->
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(28.dp).background(if (index < 2) AuthInk else Color(0xFFFF9392),
@@ -337,7 +368,8 @@ fun VerificationScreen(back: () -> Unit, message: (Int) -> Unit, navigate: (Stri
                     }
                 }
                 Spacer(Modifier.height(55.dp))
-                Button(
+                if (dark) AuthAction(stringResource(R.string.verify_email), enabled = code.length == 6 && !state.busy) { onVerify(code) }
+                else Button(
                     { onVerify(code) }, Modifier.fillMaxWidth().height(54.dp),
                     enabled = code.length == 6 && !state.busy, shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = Color.Black,
@@ -353,8 +385,8 @@ fun VerificationScreen(back: () -> Unit, message: (Int) -> Unit, navigate: (Stri
                     val resendLabel = stringResource(R.string.resend)
                     val split = resendLabel.indexOf('?').let { if (it >= 0) it + 1 else 0 }
                     Text(buildAnnotatedString {
-                        withStyle(SpanStyle(color = AuthMuted)) { append(resendLabel.take(split)) }
-                        withStyle(SpanStyle(color = AuthAccent, fontWeight = FontWeight.Bold)) {
+                        withStyle(SpanStyle(color = AuthMuted.brandInk)) { append(resendLabel.take(split)) }
+                        withStyle(SpanStyle(color = AuthAccent.brandInk, fontWeight = FontWeight.Bold)) {
                             append(resendLabel.drop(split))
                         }
                     }, fontSize = 15.sp)
@@ -362,7 +394,7 @@ fun VerificationScreen(back: () -> Unit, message: (Int) -> Unit, navigate: (Stri
                 Spacer(Modifier.height(20.dp))
                 TextButton(back, enabled = !state.busy) { Text(stringResource(R.string.auth_verified_sign_in)) }
                 TextButton({ navigate("demo") }, enabled = !state.busy) {
-                    Text(stringResource(R.string.explore_demo), fontSize = 13.sp, color = AuthAccent)
+                    Text(stringResource(R.string.explore_demo), fontSize = 13.sp, color = AuthAccent.brandInk)
                 }
             }
         }
@@ -370,17 +402,21 @@ fun VerificationScreen(back: () -> Unit, message: (Int) -> Unit, navigate: (Stri
 }
 
 @Preview(widthDp = 390, heightDp = 844)
+@Preview(name = "Welcome dark", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun WelcomePreview() { UMPoolingTheme { PeachBackground { WelcomeScreen({}) } } }
 
 @Preview(widthDp = 390, heightDp = 844)
+@Preview(name = "Login dark", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun LoginPreview() { UMPoolingTheme { PeachBackground { AuthScreen(false, {}, {}, {}) } } }
 
 @Preview(widthDp = 390, heightDp = 844)
+@Preview(name = "Register dark", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun RegisterPreview() { UMPoolingTheme { PeachBackground { AuthScreen(true, {}, {}, {}) } } }
 
 @Preview(widthDp = 390, heightDp = 844)
+@Preview(name = "Verification dark", widthDp = 390, heightDp = 844, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun VerificationPreview() { UMPoolingTheme { VerificationScreen({}, {}, {}) } }
