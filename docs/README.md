@@ -31,6 +31,7 @@ This is the team's shared space for ideas, notes and planning documents. **If yo
 | [report-draft.md](report-draft.md) | Final report draft with section word targets |
 | [test-plan.md](test-plan.md) | Test strategy, acceptance criteria per requirement, NFR methods |
 | [usability-script.md](usability-script.md) | User test tasks, consent text, SUS questionnaire |
+| [test-day-runsheet.md](test-day-runsheet.md) | Run sheet for the real-phone test day: scenarios, timing sheets, bug logging, user test sign-up |
 | [video-script.md](video-script.md) | Video storyboard, timings, speakers and recording plan |
 | [stakeholders.md](stakeholders.md) | Stakeholder map, personas and how needs became requirements |
 | [trip-lifecycle.md](trip-lifecycle.md) | States and rules for offers, bookings, trips and ratings |
